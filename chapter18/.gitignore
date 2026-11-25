@@ -1,3 +1,4 @@
 # サンプル実行で作られるファイル
 data/output.txt
 data/books.db
+json-maven/target/
