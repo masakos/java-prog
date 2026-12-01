@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java 補講プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic&display=swap">
+<style>
+/* VOICE: 授業で配るやさしい学習プリント。落ち着いて、読みやすく。
+   IDEA: 印刷して書き込む A4 の紙そのもの。画面でも紙が2枚並ぶ。
+   PICTURE: コードの中に空いた四角（穴）。そこに書き込むのが主役。
+   COLOUR/TYPE: 白い紙に黒、見出しの帯だけ深緑。解答は赤。BIZ UD ゴシック。
+   LAYOUT: 1枚目に①〜③、2枚目に④〜⑥。各章は左にコード、右に説明と語群。 */
+:root{color-scheme:light dark;--desk:light-dark(#dfe4e1,#1b2421);--ink:#111;--green:#00463c;--line:#9aa5a1;--red:#d0021b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);font:10pt/1.55 "BIZ UDPGothic","Yu Gothic","Meiryo",sans-serif;color:var(--ink)}
+.bar{max-width:210mm;margin:16px auto 0;padding:0 4px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:light-dark(#223,#dde);font-size:14px}
+.bar label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700}
+.bar input{width:20px;height:20px;accent-color:var(--green)}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;padding:9mm 11mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25);overflow:hidden}
+header{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end;border-bottom:2px solid var(--green);padding-bottom:6px;margin-bottom:8px}
+h1{margin:0;font-size:16pt;line-height:1.1;color:var(--green)}
+.sub{grid-column:1;margin:0;font-size:9.5pt}
+.name{grid-column:2;grid-row:1/3;display:flex;gap:10px;font-size:10pt;white-space:nowrap}
+.name span{border-bottom:1px solid #333;padding:0 4px 2px}
+.name .w{min-width:44mm}
+.how{margin:0 0 8px;padding:5px 9px;background:#eef5f2;border-radius:4px;font-size:9.5pt}
+section{margin-bottom:7px;break-inside:avoid}
+h2{margin:0 0 5px;padding:3px 10px;font-size:11.5pt;line-height:1.3;background:var(--green);color:#fff;border-radius:3px}
+h2 small{font-weight:400;font-size:9pt;margin-left:8px;opacity:.9}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+pre{margin:0;padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:#fafbfa;font:8.6pt/1.5 "BIZ UDGothic","Consolas",monospace;white-space:pre;overflow:hidden}
+.c{color:#5d6b66}
+.k{color:#0b5c8a;font-weight:700}
+.side p{margin:0 0 4px;font-size:9.2pt;line-height:1.7}
+.words{margin-top:6px;border:1px dashed var(--green);border-radius:4px;padding:3px 7px;font-size:9pt}
+.words b{color:var(--green);margin-right:6px}
+.words span{display:inline-block;margin-right:10px}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;font-size:9.4pt}
+.out .b{min-width:9em}
+/* 穴（空欄） */
+.b{display:inline-block;position:relative;min-width:4.2em;padding:0 .7em 0 1.25em;margin:0 1px;line-height:1.25;border:1.3px solid #333;border-radius:3px;background:#fff;color:transparent;text-align:center;vertical-align:baseline}
+.b::before{content:attr(data-n);position:absolute;left:2px;top:1px;font:700 6.5pt/1 "BIZ UDPGothic",sans-serif;color:#333}
+body.ans .b{color:var(--red);font-weight:700;border-color:var(--red)}
+.foot{margin-top:6px;font-size:8.5pt;color:#555;text-align:right}
+.mark{display:none;color:var(--red);font-weight:700;font-size:10pt}
+body.ans .mark{display:inline}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .bar{display:none}
+  .sheet{margin:0;box-shadow:none;break-after:page;height:297mm}
+  .sheet:last-child{break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:830px){
+  .sheet{width:auto;min-height:0;margin:12px 8px;padding:16px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  pre{overflow-x:auto}
+  header{grid-template-columns:minmax(0,1fr)}
+  .name{grid-column:1;grid-row:auto;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <label><input type="checkbox" id="ans"> 解答を表示する（先生用）</label>
+  <span>印刷：Ctrl+P → 用紙 A4、余白「なし」、「背景のグラフィック」オン</span>
+</div>
+
+<!-- ===================== 1枚目 ===================== -->
+<div class="sheet">
+  <header>
+    <h1>Java 補講プリント ①</h1>
+    <p class="sub">クラスを使ったプログラムの基本 ― new とコンストラクタ ／ カプセル化 ／ コレクション <span class="mark">【解答】</span></p>
+    <div class="name"><span>　　年　　組　　番</span><span class="w">氏名</span></div>
+  </header>
+  <p class="how">□ に当てはまる言葉を右の<b>語群</b>から選んで書こう。「出力」は画面に表示される内容。同じ言葉を2回使うこともあります。</p>
+
+  <section>
+    <h2>1. new とコンストラクタ<small>クラスからインスタンス（もの）を作る</small></h2>
+    <div class="cols">
+<pre><span class="k">public class</span> Book {
+    <span class="k">private</span> String title;
+    <span class="k">private int</span> price;
+
+    <span class="c">// コンストラクタ</span>
+    <span class="k">public</span> <b class="b">Book</b>(String title, int price) {
+        <b class="b">this</b>.title = title;
+        <span class="k">this</span>.price = price;
+    }
+}
+<span class="c">// 使う側（Main クラス）</span>
+Book b1 = <b class="b">new</b> Book("Java入門", 2000);</pre>
+      <div class="side">
+        <p>・コンストラクタは <b class="b">new</b> でインスタンスを作るときに、自動で呼び出される。</p>
+        <p>・コンストラクタの名前は <b class="b">クラス名</b> と同じにする。</p>
+        <p>・コンストラクタには <b class="b">戻り値の型</b> を書かない（void も書かない）。</p>
+        <p>・<code>this.title</code> は「このインスタンスの title」という意味。</p>
+        <div class="words"><b>語群</b><span>new</span><span>this</span><span>Book</span><span>クラス名</span><span>戻り値の型</span><span>main</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. カプセル化（private と public）<small>大事なデータを守る</small></h2>
+    <div class="cols">
+<pre><span class="k">public class</span> Account {
+    <b class="b">private</b> int balance;   <span class="c">// 残高</span>
+
+    <span class="k">public int</span> <b class="b">getBalance</b>() {
+        <span class="k">return</span> balance;
+    }
+    <span class="k">public void</span> deposit(int amount) {
+        <span class="k">if</span> (amount <b class="b">&gt;</b> 0) {  <span class="c">// 0より大きい時だけ</span>
+            balance += amount;
+        }
+    }
+}
+Account a = new Account();  <span class="c">// 使う側</span>
+a.deposit(500);  a.deposit(-300);
+System.out.println(a.getBalance());</pre>
+      <div class="side">
+        <p>・フィールドを <b class="b">private</b> にして、外から直接さわれないようにし、<b class="b">public</b> なメソッドを通してだけ使わせることを <b>カプセル化</b> という。</p>
+        <p>・値を取り出すメソッドを <b>ゲッター</b>、値を設定するメソッドを <b>セッター</b> という。</p>
+        <div class="out">
+          <span>出力 →</span><b class="b">500</b>
+          <span><code>a.balance = 1000;</code> →</span><b class="b">コンパイルエラー</b>
+        </div>
+        <div class="words"><b>語群</b><span>private</span><span>public</span><span>getBalance</span><span>&gt;</span><span>&lt;</span><span>500</span><span>200</span><span>コンパイルエラー</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. コレクション（ArrayList・HashMap）<small>たくさんのデータをまとめて扱う</small></h2>
+    <div class="cols">
+<pre>ArrayList&lt;String&gt; list = new ArrayList&lt;&gt;();
+list.<b class="b">add</b>("りんご");
+list.add("みかん");
+list.add("ぶどう");
+System.out.println(list.<b class="b">size</b>()); <span class="c">// 出力 3</span>
+System.out.println(list.<b class="b">get</b>(1));  <span class="c">// 出力 みかん</span>
+
+<span class="k">for</span> (String s <b class="b">:</b> list) {  <span class="c">// 拡張for文</span>
+    System.out.println(s);
+}
+HashMap&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.<b class="b">put</b>("りんご", 120);
+System.out.println(map.get("りんご"));</pre>
+      <div class="side">
+        <p>・ArrayList は、番号（インデックス）が <b class="b">0</b> から始まる。だから <code>list.get(0)</code> は「りんご」。</p>
+        <p>・HashMap は <b class="b">キー</b> と値を組にして保存する。</p>
+        <div class="out">
+          <span>最後の行の出力 →</span><b class="b">120</b>
+        </div>
+        <div class="words"><b>語群</b><span>add</span><span>get</span><span>put</span><span>size</span><span>:</span><span>0</span><span>1</span><span>キー</span><span>120</span></div>
+      </div>
+    </div>
+  </section>
+  <p class="foot">裏（2枚目）に続く</p>
+</div>
+
+<!-- ===================== 2枚目 ===================== -->
+<div class="sheet">
+  <header>
+    <h1>Java 補講プリント ②</h1>
+    <p class="sub">ファイル入出力 ／ データベース操作 ／ 例外処理 <span class="mark">【解答】</span></p>
+    <div class="name"><span>　　年　　組　　番</span><span class="w">氏名</span></div>
+  </header>
+
+  <section>
+    <h2>4. ファイル入出力<small>ファイルに書く・ファイルから読む</small></h2>
+    <div class="cols">
+<pre><span class="c">// 書き込み</span>
+<span class="k">try</span> (BufferedWriter bw = new BufferedWriter(
+        new <b class="b">FileWriter</b>("memo.txt"))) {
+    bw.write("こんにちは");
+    bw.<b class="b">newLine</b>();   <span class="c">// 改行</span>
+}
+<span class="c">// 読み込み</span>
+<span class="k">try</span> (BufferedReader br = new BufferedReader(
+        new <b class="b">FileReader</b>("memo.txt"))) {
+    String line;
+    <span class="k">while</span> ((line = br.<b class="b">readLine</b>()) != <b class="b">null</b>) {
+        System.out.println(line);
+    }
+} <span class="k">catch</span> (<b class="b">IOException</b> e) {
+    System.out.println("読めませんでした");
+}</pre>
+      <div class="side">
+        <p>・<code>readLine()</code> は1行ずつ読む。もう読む行がないときは <b class="b">null</b> を返すので、while 文が終わる。</p>
+        <p>・<code>try ( )</code> のカッコの中で開いたファイルは、最後に自動で <b class="b">close</b> される。これを <b>try-with-resources</b> という。</p>
+        <p>・ファイルが無いなど、入出力の失敗は IOException で受け止める。</p>
+        <div class="words"><b>語群</b><span>FileWriter</span><span>FileReader</span><span>readLine</span><span>newLine</span><span>null</span><span>close</span><span>IOException</span><span>0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. データベース操作（JDBC）<small>Java から SQL を実行する</small></h2>
+    <div class="cols">
+<pre><span class="c">// ① 接続する</span>
+Connection conn = DriverManager
+    .<b class="b">getConnection</b>("jdbc:sqlite:todo.db");
+<span class="c">// ② SQL を準備して実行する</span>
+String sql = "SELECT * FROM tasks WHERE id = <b class="b">?</b>";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setInt(1, 3);       <span class="c">// 1つ目の ? に 3 を入れる</span>
+ResultSet rs = ps.<b class="b">executeQuery</b>();
+<span class="c">// ③ 結果を1行ずつ取り出す</span>
+<span class="k">while</span> (rs.<b class="b">next</b>()) {
+    String t = rs.<b class="b">getString</b>("title");
+    System.out.println(t);
+}
+<span class="c">// ④ 閉じる</span>
+rs.close();  ps.close();  conn.<b class="b">close</b>();</pre>
+      <div class="side">
+        <p>・DB 操作の流れ：接続 → SQL 実行 → 結果を取り出す → <b class="b">閉じる</b></p>
+        <p>・SELECT（読み出し）は <b class="b">executeQuery</b>、INSERT・UPDATE・DELETE（書きかえ）は <b class="b">executeUpdate</b> を使う。</p>
+        <p>・<code>rs.next()</code> は次の行があれば true、なくなると false になる。</p>
+        <div class="words"><b>語群</b><span>getConnection</span><span>executeQuery</span><span>executeUpdate</span><span>next</span><span>getString</span><span>?</span><span>close</span><span>閉じる</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. 例外処理<small>エラーが起きてもプログラムを止めない</small></h2>
+    <div class="cols">
+<pre><span class="k">try</span> {
+    System.out.println("A");
+    int n = Integer.parseInt("abc"); <span class="c">// 数字でない！</span>
+    System.out.println("B");
+} <b class="b">catch</b> (NumberFormatException e) {
+    System.out.println("C");
+} <b class="b">finally</b> {
+    System.out.println("D");
+}
+System.out.println("E");</pre>
+      <div class="side">
+        <p>・try の中で例外が起きると、try の残りの処理は <b class="b">飛ばされ</b>、catch に移る。</p>
+        <p>・finally の中は、例外が起きても起きなくても <b class="b">必ず</b> 実行される。</p>
+        <div class="out">
+          <span>出力（順に）→</span><b class="b">A → C → D → E</b>
+        </div>
+        <div class="words"><b>語群</b><span>catch</span><span>finally</span><span>throw</span><span>飛ばされ</span><span>必ず</span><span>A→B→C→D→E</span><span>A→C→D→E</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ふりかえり<small>できたものに ✓ をつけよう</small></h2>
+    <p style="margin:0;font-size:9.2pt;line-height:1.8">□ new でインスタンスを作れる　□ private / public の違いが言える　□ ArrayList の add / get / size が使える<br>□ ファイルを1行ずつ読める　□ DB 操作の4つの流れが言える　□ try / catch / finally の実行順がわかる</p>
+  </section>
+</div>
+
+<script>
+{
+  const circ = n => n <= 20 ? String.fromCharCode(0x245F + n)
+    : n <= 35 ? String.fromCharCode(0x3250 + n - 20)
+    : n <= 50 ? String.fromCharCode(0x32B1 + n - 36) : String(n);
+  document.querySelectorAll('.b').forEach((el, i) => { el.dataset.n = circ(i + 1); });
+  const box = document.getElementById('ans');
+  box.addEventListener('change', () => document.body.classList.toggle('ans', box.checked));
+}
+</script>
+</body>
+</html>
