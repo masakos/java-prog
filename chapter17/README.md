@@ -96,7 +96,7 @@ try {
 ## 5. try-with-resources（Sample05）
 
 ```java
-try (BufferedReader reader = new BufferedReader(new FileReader("ファイル名"))) {
+try (FileWriter fw = new FileWriter("ファイル名");){
     ...
 } catch (IOException e) {
     ...
@@ -109,8 +109,8 @@ close() の書き忘れを防げるので、ファイルやデータベースを
 ## 6. throws（Sample06）
 
 ```java
-static String readFirstLine(String fileName) throws IOException {
-    ...
+static String readFile(String fileName) throws IOException {
+    return Files.readString(Path.of(fileName));   // ファイルの中身をまとめて読み込む
 }
 ```
 
@@ -143,6 +143,8 @@ class ScoreException extends Exception {
 例外の名前でエラーの意味がわかるようになります。
 
 ## チェック例外と非チェック例外
+
+> 例外クラスの継承階層（Throwable → Error / Exception → …）の図は [exception-hierarchy.html](exception-hierarchy.html) をブラウザで開いて確認してください。
 
 | 種類 | 例 | try-catch や throws |
 | --- | --- | --- |

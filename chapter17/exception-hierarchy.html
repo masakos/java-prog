@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例外クラスの継承階層</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #616e7c;
+    --line: #9aa5b1;
+    --top-bg: #e4e7eb;   --top-bd: #52606d;
+    --err-bg: #eceff1;   --err-bd: #90a4ae;
+    --chk-bg: #fdecea;   --chk-bd: #d64545;
+    --unc-bg: #e3f6ea;   --unc-bd: #2f9e5b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 64px;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    color: var(--ink);
+    background: #fafbfc;
+    line-height: 1.7;
+  }
+  main { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 40px 0 12px; border-left: 5px solid var(--top-bd); padding-left: 10px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  code { font-family: Menlo, Consolas, monospace; font-size: .92em; background: #eef1f4; padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- 凡例 ---------- */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0 0 20px; font-size: .9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 18px; height: 14px; border-radius: 3px; border: 2px solid; display: inline-block; }
+
+  /* ---------- 木構造 ---------- */
+  .tree-wrap { overflow-x: auto; background: #fff; border: 1px solid #e4e7eb; border-radius: 12px; padding: 28px 4px; }
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree { display: flex; width: max-content; margin: 0 auto; }
+  .tree ul { display: flex; justify-content: center; padding-top: 22px; position: relative; }
+  .tree li { position: relative; padding: 22px 4px 0; text-align: center; }
+
+  /* 子どもへ下ろす縦線 */
+  .tree ul::before {
+    content: ""; position: absolute; top: 0; left: 50%;
+    border-left: 2px solid var(--line); height: 22px;
+  }
+  /* 兄弟をつなぐ横線と、各ノードへの縦線 */
+  .tree li::before, .tree li::after {
+    content: ""; position: absolute; top: 0; width: 50%; height: 22px;
+    border-top: 2px solid var(--line);
+  }
+  .tree li::before { right: 50%; }
+  .tree li::after  { left: 50%; border-left: 2px solid var(--line); }
+  .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+  .tree li:last-child::before { border-right: 2px solid var(--line); }
+  .tree li:only-child::before, .tree li:only-child::after { display: none; }
+  .tree li:only-child { padding-top: 0; }
+  .tree > li { padding-top: 0; }
+  .tree > li::before, .tree > li::after { display: none; }
+
+  .node {
+    display: inline-block; min-width: 120px; max-width: 200px; padding: 8px 10px;
+    border: 2px solid; border-radius: 10px; background: #fff;
+  }
+  .node .name { font-family: Menlo, Consolas, monospace; font-weight: 700; font-size: .85rem; }
+  .node .desc { font-size: .78rem; color: var(--muted); }
+  .badge { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 99px; font-size: .72rem; font-weight: 700; color: #fff; }
+
+  .lv-top { background: var(--top-bg); border-color: var(--top-bd); }
+  .exc  { background: #e8f1fb; border-color: #3b7dd8; }
+  .lv-top .name { font-size: 1.1rem; }
+  .err  { background: var(--err-bg); border-color: var(--err-bd); }
+  .chk  { background: var(--chk-bg); border-color: var(--chk-bd); }
+  .unc  { background: var(--unc-bg); border-color: var(--unc-bd); }
+  .err .badge { background: #78909c; }
+  .chk .badge { background: var(--chk-bd); }
+  .unc .badge { background: var(--unc-bd); }
+
+
+  /* ---------- 4階層目以降（縦に並べる） ---------- */
+  .tree li.col { display: flex; flex-direction: column; align-items: stretch; }
+  .tree li.col > .node { display: block; max-width: none; }
+  .tree ul.vlist { display: block; padding: 0 0 0 18px; margin-left: 16px; text-align: left; }
+  .tree ul.vlist::before { display: none; }
+  .tree ul.vlist li { padding: 10px 0 0 18px; }
+  .tree ul.vlist li::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; right: auto; width: 0; height: auto;
+    border: 0; border-left: 2px solid var(--line);
+  }
+  .tree ul.vlist li:last-child::before { bottom: auto; height: 32px; border-right: 0; }
+  .tree ul.vlist li::after {
+    content: ""; position: absolute; left: 0; top: 32px; width: 18px; height: 0;
+    border: 0; border-top: 2px solid var(--line);
+  }
+  .tree ul.vlist li:only-child { padding-top: 10px; }
+  .tree ul.vlist li:only-child::before, .tree ul.vlist li:only-child::after { display: block; }
+  .tree ul.vlist .node { display: block; min-width: 0; max-width: 220px; }
+  .tree ul.vlist .node .name { font-size: .8rem; }
+
+  .level-labels { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); margin-top: 12px; }
+
+  /* ---------- 説明 ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #e4e7eb; border-top: 5px solid; border-radius: 10px; padding: 14px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .card p { margin: 6px 0; font-size: .93rem; }
+  .card.err { border-top-color: var(--err-bd); background: #fff; }
+  .card.chk { border-top-color: var(--chk-bd); background: #fff; }
+  .card.unc { border-top-color: var(--unc-bd); background: #fff; }
+  .must { font-weight: 700; color: var(--chk-bd); }
+
+  .point { background: #fff8e1; border: 1px solid #f0c36d; border-radius: 10px; padding: 14px 18px; margin-top: 16px; }
+  .point p { margin: 4px 0; }
+  pre { background: #1f2933; color: #f5f7fa; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.6; }
+  pre .c { color: #9fb3c8; }
+  pre .ng { color: #ff9b9b; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: .92rem; }
+  th, td { border: 1px solid #d9e2ec; padding: 8px 10px; text-align: left; }
+  th { background: #f0f4f8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>例外クラスの継承階層</h1>
+  <p class="lead">Java の例外は、すべて <code>Throwable</code> を親（祖先）とするクラスです。ここでは上から4階層までを図にしています。</p>
+
+  <div class="legend">
+    <span><i style="background:var(--chk-bg);border-color:var(--chk-bd)"></i>チェック例外：例外処理を<strong>必ず</strong>書く</span>
+    <span><i style="background:var(--unc-bg);border-color:var(--unc-bd)"></i>非チェック例外：書かなくてもよい</span>
+    <span><i style="background:var(--err-bg);border-color:var(--err-bd)"></i>エラー：ふつうは処理しない</span>
+  </div>
+
+  <div class="tree-wrap">
+    <ul class="tree">
+      <li>
+        <div class="node lv-top">
+          <div class="name">Throwable</div>
+          <div class="desc">投げる（throw）ことができるものすべての親</div>
+        </div>
+        <ul>
+          <!-- ===== Error ===== -->
+          <li>
+            <div class="node err">
+              <div class="name">Error</div>
+              <div class="desc">プログラムでは<br>どうにもならない重大な問題</div>
+            </div>
+            <ul>
+              <li class="col">
+                <div class="node err">
+                  <div class="name">VirtualMachineError</div>
+                  <div class="desc">JVM の動作が続けられない</div>
+                </div>
+                <ul class="vlist">
+                  <li><div class="node err"><div class="name">OutOfMemoryError</div><div class="desc">メモリが足りなくなった</div></div></li>
+                  <li><div class="node err"><div class="name">StackOverflowError</div><div class="desc">メソッドの呼び出しが深くなりすぎた（無限の再帰など）</div></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- ===== Exception ===== -->
+          <li>
+            <div class="node exc">
+              <div class="name">Exception</div>
+              <div class="desc">プログラムで対処できる問題</div>
+            </div>
+            <ul>
+              <li class="col">
+                <div class="node chk">
+                  <div class="name">IOException</div>
+                  <div class="desc">入出力（ファイル・通信）に失敗</div>
+                  <span class="badge">チェック例外</span>
+                </div>
+                <ul class="vlist">
+                  <li><div class="node chk"><div class="name">FileNotFoundException</div><div class="desc">ファイルが見つからない</div></div></li>
+                  <li><div class="node chk"><div class="name">SocketException</div><div class="desc">ネットワーク通信に失敗</div></div></li>
+                </ul>
+              </li>
+              <li class="col">
+                <div class="node unc">
+                  <div class="name">RuntimeException</div>
+                  <div class="desc">プログラムのミスで起きる</div>
+                  <span class="badge">非チェック例外</span>
+                </div>
+                <ul class="vlist">
+                  <li><div class="node unc"><div class="name">ArithmeticException</div><div class="desc">0で割った</div></div></li>
+                  <li><div class="node unc"><div class="name">NullPointerException</div><div class="desc">null のものを使おうとした</div></div></li>
+                  <li><div class="node unc"><div class="name">IndexOutOfBoundsException</div><div class="desc">範囲外の番号を指定した</div></div></li>
+                  <li><div class="node unc"><div class="name">IllegalArgumentException</div><div class="desc">メソッドにおかしな引数を渡した</div></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="level-labels">
+    <span>1階層目：Throwable ／ 2階層目：Error・Exception ／ 3階層目：その子クラス ／ 4階層目：縦に並んでいるクラス</span>
+  </div>
+
+  <h2>3つのグループ</h2>
+  <div class="cards">
+    <div class="card chk">
+      <h3>チェック例外</h3>
+      <p><code>Exception</code> とその子クラス（ただし <code>RuntimeException</code> 系は除く）。</p>
+      <p>ファイルが無い、データベースにつながらない（SQLException）など、<strong>プログラムが正しくても起きることがある</strong>問題です。</p>
+      <p class="must">→ try-catch か throws を必ず書く。書かないとコンパイルエラー。</p>
+    </div>
+    <div class="card unc">
+      <h3>非チェック例外</h3>
+      <p><code>RuntimeException</code> とその子クラス。</p>
+      <p>0で割った、null を使った、配列の範囲外など、<strong>プログラムのミスが原因</strong>で起きることが多い問題です。</p>
+      <p>→ 例外処理は書かなくてもコンパイルできる。try-catch より、ミスが起きないようにコードを直すのが基本。</p>
+    </div>
+    <div class="card err">
+      <h3>エラー（Error）</h3>
+      <p><code>Error</code> とその子クラス。</p>
+      <p>メモリ不足など、<strong>プログラムではどうにもならない</strong>重大な問題です。</p>
+      <p>→ ふつうは catch しない。書かなくてもコンパイルできる。</p>
+    </div>
+  </div>
+
+  <h2>Exception は必ず例外処理を書く？</h2>
+  <div class="point">
+    <p><strong>すべてではありません。</strong><code>Exception</code> の子孫のうち、<code>RuntimeException</code> 系<strong>以外</strong>（チェック例外）は<span class="must">例外処理を必ず書く必要があります</span>。<code>RuntimeException</code> 系（非チェック例外）は書かなくてもコンパイルできます。</p>
+    <p>書く方法は次のどちらかです。</p>
+    <p>① <code>try-catch</code> で自分で処理する<br>② <code>throws</code> で呼び出し元に任せる</p>
+  </div>
+
+
+</main>
+</body>
+</html>
