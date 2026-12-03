@@ -154,6 +154,12 @@ class ScoreException extends Exception {
 **チェック例外が起きるかもしれない処理を使うとき**は、例外処理を必ず書きます。
 書かないとコンパイルエラーになるので、「書き忘れ」はコンパイラが教えてくれます。
 
+- APIリファレンスで確認する
+  - 引数リストの後ろに「throws 例外クラス名」が表示されている。
+
+https://docs.oracle.com/en/java/javase/25/docs/api/index.html
+
+
 | よく使う処理 | 起きるかもしれない例外 |
 | --- | --- |
 | ファイルを読む・書く（FileReader、FileWriter など） | IOException |

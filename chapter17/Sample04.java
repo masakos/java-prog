@@ -13,6 +13,11 @@ public class Sample04 {
             System.out.println("結果：" + (a / b));
         } catch (ArithmeticException e) {
             System.out.println("0で割ることはできません");
+            System.out.println("エラー" + e.getMessage());
+            System.out.println("--------------------");
+            e.printStackTrace();
+            e.getStackTrace();
+
         } finally {
             // どちらの場合でも必ず実行される
             // → ファイルやデータベースを閉じるなど「後片付け」に使う

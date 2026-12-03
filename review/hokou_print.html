@@ -39,10 +39,10 @@ pre{margin:0;padding:5px 9px;border:1px solid var(--line);border-radius:4px;back
 .words b{color:var(--green);margin-right:6px}
 .words span{display:inline-block;margin-right:10px}
 .out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center;font-size:9.4pt}
-.out .b{min-width:9em}
+.out .b{min-width:12em}
 /* 穴（空欄） */
-.b{display:inline-block;position:relative;min-width:4.2em;padding:0 .7em 0 1.25em;margin:0 1px;line-height:1.25;border:1.3px solid #333;border-radius:3px;background:#fff;color:transparent;text-align:center;vertical-align:baseline}
-.b::before{content:attr(data-n);position:absolute;left:2px;top:1px;font:700 6.5pt/1 "BIZ UDPGothic",sans-serif;color:#333}
+.b{display:inline-block;min-width:6.5em;padding:0 1em;margin:0 2px;line-height:1.35;border:1.3px solid #333;border-radius:3px;background:#fff;color:transparent;text-align:center;vertical-align:baseline}
+.side .b{min-width:7.5em}
 body.ans .b{color:var(--red);font-weight:700;border-color:var(--red)}
 .foot{margin-top:6px;font-size:8.5pt;color:#555;text-align:right}
 .mark{display:none;color:var(--red);font-weight:700;font-size:10pt}
@@ -76,7 +76,7 @@ body.ans .mark{display:inline}
   <header>
     <h1>Java 補講プリント ①</h1>
     <p class="sub">クラスを使ったプログラムの基本 ― new とコンストラクタ ／ カプセル化 ／ コレクション <span class="mark">【解答】</span></p>
-    <div class="name"><span>　　年　　組　　番</span><span class="w">氏名</span></div>
+    <div class="name"><span class="w">学籍番号</span><span class="w">氏名</span></div>
   </header>
   <p class="how">□ に当てはまる言葉を右の<b>語群</b>から選んで書こう。「出力」は画面に表示される内容。同じ言葉を2回使うこともあります。</p>
 
@@ -169,33 +169,34 @@ System.out.println(map.get("りんご"));</pre>
   <header>
     <h1>Java 補講プリント ②</h1>
     <p class="sub">ファイル入出力 ／ データベース操作 ／ 例外処理 <span class="mark">【解答】</span></p>
-    <div class="name"><span>　　年　　組　　番</span><span class="w">氏名</span></div>
+    <div class="name"><span class="w">学籍番号</span><span class="w">氏名</span></div>
   </header>
 
   <section>
     <h2>4. ファイル入出力<small>ファイルに書く・ファイルから読む</small></h2>
     <div class="cols">
-<pre><span class="c">// 書き込み</span>
-<span class="k">try</span> (BufferedWriter bw = new BufferedWriter(
-        new <b class="b">FileWriter</b>("memo.txt"))) {
-    bw.write("こんにちは");
-    bw.<b class="b">newLine</b>();   <span class="c">// 改行</span>
+<pre><span class="c">// 書き込み（ファイルを開く → 書く → 閉じる）</span>
+FileWriter writer = <span class="k">new</span> <b class="b">FileWriter</b>(
+        "memo.txt", StandardCharsets.UTF_8);
+writer.<b class="b">write</b>("おはよう<b class="b">\n</b>");  <span class="c">// 改行つき</span>
+writer.write("こんにちは\n");
+writer.<b class="b">close</b>();
+
+<span class="c">// 読み込み（1文字ずつ読む）</span>
+FileReader reader = <span class="k">new</span> <b class="b">FileReader</b>(
+        "memo.txt", StandardCharsets.UTF_8);
+<span class="k">int</span> ch = reader.<b class="b">read</b>();
+<span class="k">while</span> (ch != <b class="b">-1</b>) {
+    System.out.print((<b class="b">char</b>) ch);
+    ch = reader.read();
 }
-<span class="c">// 読み込み</span>
-<span class="k">try</span> (BufferedReader br = new BufferedReader(
-        new <b class="b">FileReader</b>("memo.txt"))) {
-    String line;
-    <span class="k">while</span> ((line = br.<b class="b">readLine</b>()) != <b class="b">null</b>) {
-        System.out.println(line);
-    }
-} <span class="k">catch</span> (<b class="b">IOException</b> e) {
-    System.out.println("読めませんでした");
-}</pre>
+reader.close();</pre>
       <div class="side">
-        <p>・<code>readLine()</code> は1行ずつ読む。もう読む行がないときは <b class="b">null</b> を返すので、while 文が終わる。</p>
-        <p>・<code>try ( )</code> のカッコの中で開いたファイルは、最後に自動で <b class="b">close</b> される。これを <b>try-with-resources</b> という。</p>
-        <p>・ファイルが無いなど、入出力の失敗は IOException で受け止める。</p>
-        <div class="words"><b>語群</b><span>FileWriter</span><span>FileReader</span><span>readLine</span><span>newLine</span><span>null</span><span>close</span><span>IOException</span><span>0</span></div>
+        <p>・<code>read()</code> は1文字ずつ読む。読む文字がなくなると <b class="b">-1</b> を返すので、while 文が終わる。</p>
+        <p>・<code>read()</code> は文字を数値（int）で返すので、<code>(char)</code> で文字に変換して表示する。</p>
+        <p>・FileWriter で開いたファイルは、無ければ新しく作られ、すでにあれば <b class="b">上書き</b> される。</p>
+        <p>・使い終わったら必ず <b class="b">close</b> する。閉じないと内容が保存されないことがある。</p>
+        <div class="words"><b>語群</b><span>FileWriter</span><span>FileReader</span><span>write</span><span>read</span><span>close</span><span>char</span><span>-1</span><span>0</span><span>\n</span><span>上書き</span><span>追加</span></div>
       </div>
     </div>
   </section>
@@ -253,16 +254,12 @@ System.out.println("E");</pre>
 
   <section>
     <h2>ふりかえり<small>できたものに ✓ をつけよう</small></h2>
-    <p style="margin:0;font-size:9.2pt;line-height:1.8">□ new でインスタンスを作れる　□ private / public の違いが言える　□ ArrayList の add / get / size が使える<br>□ ファイルを1行ずつ読める　□ DB 操作の4つの流れが言える　□ try / catch / finally の実行順がわかる</p>
+    <p style="margin:0;font-size:9.2pt;line-height:1.8">□ new でインスタンスを作れる　□ private / public の違いが言える　□ ArrayList の add / get / size が使える<br>□ ファイルに書き込み・1文字ずつ読める　□ DB 操作の4つの流れが言える　□ try / catch / finally の実行順がわかる</p>
   </section>
 </div>
 
 <script>
 {
-  const circ = n => n <= 20 ? String.fromCharCode(0x245F + n)
-    : n <= 35 ? String.fromCharCode(0x3250 + n - 20)
-    : n <= 50 ? String.fromCharCode(0x32B1 + n - 36) : String(n);
-  document.querySelectorAll('.b').forEach((el, i) => { el.dataset.n = circ(i + 1); });
   const box = document.getElementById('ans');
   box.addEventListener('change', () => document.body.classList.toggle('ans', box.checked));
 }
