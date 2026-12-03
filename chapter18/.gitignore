@@ -2,3 +2,5 @@
 data/output.txt
 data/books.db
 json-maven/target/
+data/receipt.csv
+data/sale.csv
