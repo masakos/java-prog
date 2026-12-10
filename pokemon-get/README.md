@@ -51,10 +51,6 @@ sequenceDiagram
 | ④⑤ | Maven で用意した Jackson で、JSON から値を取り出す | Step 1・3 |
 | ⑥ | `Pokemon` クラスの `show` で表示する | Step 4 |
 
-> **💡 図が表示されないときは**
-> この図は **Mermaid（マーメイド）** という書き方でかいています。GitHub ではそのまま図になります。
-> VS Code のプレビューで見るときは、拡張機能 **「Markdown Preview Mermaid Support」** を入れてください。
-
 ### 今日の進め方
 
 | Step | やること | つくるファイル |
@@ -69,8 +65,10 @@ sequenceDiagram
 
 | 資料 | 内容 |
 | --- | --- |
-| [Maven のインストール手順](maven-install.md) | `mvn` コマンドが使えない人はこちら |
-| [実行のしかた](how-to-run.md) | `mvn` コマンドと VS Code の Run ボタン、2つの実行方法 |
+| [実行のしかた](how-to-run.md) | VS Code の Run▷ボタンで実行するしくみ（`mvn` コマンドとの関係） |
+| [Maven のインストール手順](maven-install.md) | （参考）`mvn` コマンドを自分のターミナルで使いたい人向け。授業では不要 |
+| [PokeAPI 公式サイト](https://pokeapi.co/) | 今日使う Web API。https://pokeapi.co/ |
+| [PokeAPI ドキュメント](https://pokeapi.co/v2/) | どんなURLで、どんなデータがもらえるかの説明（英語） |
 
 ---
 
@@ -79,7 +77,7 @@ sequenceDiagram
 ### ふつうのWebページと Web API のちがい
 
 ブラウザでいつも見ている Webページ は、**人間が見るため** のものです。
-色やレイアウト、画像などが入っています（HTMLといいます）。
+色やレイアウト、画像などが入っています（HTML）。
 
 **Web API** は、**プログラムが使うため** のものです。
 見た目の情報はなく、**データだけ** が返ってきます。
@@ -92,7 +90,14 @@ sequenceDiagram
 
 ### やってみよう：ブラウザで PokeAPI にアクセス
 
-今日使うのは **PokeAPI**（https://pokeapi.co/ ）という、無料で使えるポケモンの Web API です。
+今日使うのは **PokeAPI** という、無料で使えるポケモンの Web API です。
+
+- 公式サイト：https://pokeapi.co/
+- ドキュメント（使い方の説明・英語）：https://pokeapi.co/v2/
+
+> **💡 公式サイトで試せる**
+> 公式サイトのトップページの **「Try it now!」** の入力欄に `pokemon/pikachu` などと入力すると、返ってくる JSON をその場で見られます。
+
 ブラウザで次のURLを開いてみましょう。
 
 ```
@@ -105,9 +110,9 @@ https://pokeapi.co/api/v2/pokemon/pikachu
 
 ```
 https://pokeapi.co/api/v2/pokemon/pikachu
-└──────┬──────┘└──┬──┘└──┬──┘└──┬──┘
-   サーバー     API   種類    どのポケモン？
-              (v2版)        （名前 または 番号）
+    └──────┬──────┘└──┬──┘└──┬──┘└──┬──┘
+        サーバー     API   種類    どのポケモン？
+                   (v2版)        （名前 または 番号）
 ```
 
 最後の部分を変えると、別のポケモンのデータがもらえます。
@@ -204,25 +209,24 @@ JSON を Java で読むのは、自分でゼロから書くととても大変で
 ```
  pom.xml に「Jackson を使う」と書く
         │
-        ▼  mvn compile
- Maven が インターネット（Maven Central）から Jackson を自動ダウンロード
+        ▼  VS Code で pokemon-get フォルダを開く
+ VS Code の中の Maven が、インターネット（Maven Central）から Jackson を自動ダウンロード
         │
-        ▼
+        ▼  Run▷ボタンをクリック
  コンパイル → 実行
 ```
 
-### Maven が入っているか確認
+### Maven はインストールしなくていいの？
 
-ターミナルで次のコマンドを実行します。
+**この授業では、Maven のインストールは不要です。**
+VS Code の Java 拡張機能（**Extension Pack for Java**）の中に、Maven が最初から組み込まれているからです。
+`pokemon-get` フォルダを開くと、VS Code が `pom.xml` を読んで、Jackson を自動で用意してくれます。
 
-```
-mvn -v
-```
+まず、VS Code の拡張機能に **Extension Pack for Java** が入っていることを確認しましょう。
 
-`Apache Maven 3.x.x` のように表示されればOKです。
-
-> **📄 まだ入っていない人は**
-> [Maven のインストール手順](maven-install.md) を見てインストールしましょう。
+> **💡 `mvn` コマンドについて**
+> Maven をインストールすると、ターミナルで `mvn` というコマンドを使って、自分でコンパイル・実行することもできます。
+> 興味のある人は、この資料の最後の「**参考：コマンドで自分でコンパイル・実行する**」を見てください。
 
 ### プロジェクトのフォルダをつくる
 
@@ -248,6 +252,37 @@ pokemon-get/                  ← プロジェクトのフォルダ（ここが�
 > **⚠️ 注意**
 > VS Code では、必ず **`pokemon-get` フォルダそのもの** を開いてください。
 > ひとつ上のフォルダを開くと、Maven プロジェクトとして認識されず、赤い波線（エラー）が出ることがあります。
+
+### ルートフォルダと package の関係
+
+Maven のプロジェクトには、**2つの「スタート地点」** があります。
+
+| | フォルダ | 何のスタート地点？ |
+| --- | --- | --- |
+| ① **プロジェクトのルート** | `pokemon-get/` | `pom.xml` を置く場所。**VS Code で開く場所** |
+| ② **ソースのルート** | `pokemon-get/src/main/java/` | **package 名を数えはじめる場所** |
+
+**package 名は、② `src/main/java` から下のフォルダ名** で決まります。
+`src/main/java` までは「Java のコードを入れる箱」なので、package 名には入れません。
+
+| `pokemon-get/src/main/java/` | `pokemon/` | `Step1.java` |
+| --- | --- | --- |
+| ここまでは数えない | **ここが package 名** | ファイル |
+| | → `package pokemon;` | |
+
+| ファイルの場所（`src/main/java/` から下） | 1行目に書く package |
+| --- | --- |
+| `pokemon/Step1.java` | `package pokemon;` |
+| `pokemon/api/PokeApi.java`（フォルダを増やした場合） | `package pokemon.api;` |
+
+> **💡 これまでとのちがい**
+> これまでは、リポジトリの一番上のフォルダがスタート地点でした。
+> 例：`chapter18/file/Sample01.java` → `package chapter18.file;`
+> Maven では、スタート地点が **`src/main/java`** になります。フォルダ名と package 名をそろえるルールは同じです。
+
+> **⚠️ よくあるまちがい**
+> `package src.main.java.pokemon;` や `package main.java.pokemon;` は **まちがい** です。
+> VS Code で赤い波線が出たら、ファイルが `src/main/java` の下の正しいフォルダにあるか確認しましょう。
 
 ### pom.xml を書く
 
@@ -299,36 +334,46 @@ pokemon-get/                  ← プロジェクトのフォルダ（ここが�
 
 | 場所 | 意味 |
 | --- | --- |
-| ① `groupId` `artifactId` `version` | プロジェクトの名前。`artifactId` はフォルダ名と同じにしておくとわかりやすい |
-| ② `properties` | Java 25 を使う、文字コードは UTF-8、実行するクラスは `pokemon.Main` |
+| ① `groupId` `artifactId` `version` | プロジェクトの名前。`groupId` は **だれが提供しているか**（組織や人の名前。練習なら `com.example` でOK）、`artifactId` は **プロジェクト名**（フォルダ名と同じにしておくとわかりやすい） |
+| ② `properties` | Java 25 を使う、文字コードは UTF-8（`exec.mainClass` は `mvn` コマンド用） |
 | ③ `dependencies` | **使いたいライブラリのリスト（買い物リスト）**。ここに Jackson を書いた |
-| ④ `plugins` | `mvn exec:java` というコマンドで実行できるようにする設定 |
+| ④ `plugins` | `mvn exec:java` というコマンドで実行するための設定（VS Code の Run▷ボタンだけなら使わない） |
 
 > **💡 ライブラリの書き方はどこで調べるの？**
 > Maven のライブラリは **Maven Central**（https://central.sonatype.com/ ）で探せます。
 > 検索するとページに `<dependency>...</dependency>` が書いてあるので、それをコピーして貼るだけです。
 
-### よく使う Maven のコマンド
+### pom.xml を書いたら：VS Code に読み込ませる
 
-コマンドは、**`pom.xml` があるフォルダ（`pokemon-get`）** で実行します。
+`pom.xml` を保存すると、VS Code が読み込みを始めます。
 
-| コマンド | やること |
-| --- | --- |
-| `mvn compile` | コンパイルする（初回はライブラリのダウンロードもする） |
-| `mvn exec:java` | 実行する（`pom.xml` の `exec.mainClass` に書いたクラス） |
-| `mvn compile exec:java` | コンパイルしてから実行する（**いつもこれでOK**） |
-| `mvn compile exec:java -Dexec.mainClass=pokemon.Step1` | 実行するクラスを指定する |
-| `mvn clean` | コンパイルでできた `target` フォルダを消す |
+- 右下に「**ビルド ファイルが変更されました…同期しますか？**」と出たら「**はい**」（または「常に」）をクリック
+- 右下（ステータスバー）に `Java: Importing Maven project(s)` や `Java: Building` と出ている間は待つ
+  - 初回は Jackson のダウンロードがあるので、少し時間がかかります
+- 👍 マークや `Java: Ready` になったら準備完了
 
-- コンパイルしてできた `.class` ファイルは、`target` フォルダに入ります。
-- 初回は **ダウンロードに少し時間がかかります**。`BUILD SUCCESS` と出れば成功です。
-- ダウンロードしたライブラリは、自分のPCの `ユーザーフォルダ/.m2` に保存されるので、2回目からは速くなります。
-- 余計なメッセージを減らしたいときは `-q` をつけます（例：`mvn -q compile exec:java`）。
+> **💡 うまく読み込まれないとき**
+> `Ctrl + Shift + P` →「**Java: Reload Projects**」を実行してみましょう。
 
-> **💡 `mvn` コマンドで実行しないといけないの？**
-> いいえ。VS Code の Java 拡張機能も `pom.xml` を読んでくれるので、
-> `main` メソッドの上の **`Run`** をクリックするだけでも実行できます。
-> くわしくは [実行のしかた](how-to-run.md) を見てください。
+### 実行のしかた
+
+この資料では、プログラムは **VS Code の Run▷ボタン** で実行します。
+
+1. 実行したいファイル（例：`Step1.java`）を開く
+2. エディタの **右上** にある **Run▷ボタン** をクリック
+
+
+- 結果は、下の **ターミナル** に表示されます。`Scanner` の入力もそこでできます。
+- `Ctrl + F5`（デバッグなしで実行）でも実行できます。
+- コンパイルしてできた `.class` ファイルは、`target` フォルダに入ります（自動でつくられます）。
+- `Step1` `Step2` `Main` を切り替えたいときは、**そのファイルを開いて Run▷ボタンを押すだけ** です。
+
+> **⚠️ ▷ にマウスを乗せて「Run Java」と出るか確認**
+> Code Runner 拡張機能を入れていると、▷ が「**Run Code**」（Code Runner の実行ボタン）になっていることがあります。
+> Code Runner は `pom.xml` を読まないので、Jackson が見つからずエラーになります。
+> その場合は、▷ の横の **「∨」** をクリックして「**Run Java**」を選びましょう。
+
+くわしいしくみは [実行のしかた](how-to-run.md) を見てください。
 
 ---
 
@@ -372,12 +417,7 @@ public class Step1 {
 
 ### 実行
 
-VS Code で `Step1.java` を開いて、`main` の上の **`Run`** をクリック。
-またはターミナルで次のコマンドを実行します。
-
-```
-mvn compile exec:java -Dexec.mainClass=pokemon.Step1
-```
+VS Code で `Step1.java` を開いて、エディタ右上の **Run▷ボタン** をクリックします。
 
 ### 実行結果
 
@@ -388,13 +428,13 @@ mvn compile exec:java -Dexec.mainClass=pokemon.Step1
 
 ### ポイント
 
-| 登場人物 | 役割 | レストランで例えると |
-| --- | --- | --- |
-| `HttpClient` | リクエストを送る係 | 店員さん |
-| `HttpRequest` | リクエストの中身（どのURLか） | 注文票 |
-| `HttpResponse` | 返ってきたレスポンス | 出てきた料理 |
-| `response.statusCode()` | ステータスコード（200 や 404） | 「お待たせしました」or「品切れです」 |
-| `response.body()` | 本体のデータ（JSON の文字列） | 料理そのもの |
+| 登場人物 | 役割 |
+| --- | --- |
+| `HttpClient` | リクエストを送る係 |
+| `HttpRequest` | リクエストの中身（どのURLか） |
+| `HttpResponse` | 返ってきたレスポンス |
+| `response.statusCode()` | ステータスコード（200 や 404） |
+| `response.body()` | 本体のデータ（JSON の文字列） |
 
 - `throws Exception` は chapter18 と同じく、「ネットにつながらないとき などはエラーで止めていいよ」という意味です。
 - ここではまだ JSON は **ただの長い文字列（String）** です。
@@ -463,12 +503,7 @@ public class Step2 {
 
 ### 実行
 
-VS Code で `Step2.java` を開いて、`main` の上の **`Run`** をクリック。
-またはターミナルで次のコマンドを実行します。
-
-```
-mvn compile exec:java -Dexec.mainClass=pokemon.Step2
-```
+VS Code で `Step2.java` を開いて、エディタ右上の **Run▷ボタン** をクリックします。
 
 ### 実行結果
 
@@ -484,7 +519,7 @@ mvn compile exec:java -Dexec.mainClass=pokemon.Step2
 
 | 書き方 | 意味 |
 | --- | --- |
-| `import com.fasterxml.jackson...` | Jackson を使う宣言。**Maven がダウンロードしてくれたので使える！** |
+| `import com.fasterxml.jackson...` | Jackson を使う宣言。**Maven（VS Code の中の Maven）がダウンロードしてくれたので使える！** |
 | `new ObjectMapper()` | JSON を変換してくれる道具をつくる |
 | `mapper.readTree(json)` | JSON の文字列を `JsonNode`（JSONの木）に変換する |
 | `node.get("キー")` | キーを指定して、中身を取り出す |
@@ -508,7 +543,7 @@ root
 
 > **💡 import で赤い波線が出たら**
 > VS Code が `pom.xml` の変更にまだ気づいていないだけのことが多いです。
-> ターミナルで `mvn compile` を実行するか、`pom.xml` を保存し直してみましょう。
+> `pom.xml` を保存し直すか、`Ctrl + Shift + P` →「**Java: Reload Projects**」を実行してみましょう。
 
 > **✏️ やってみよう**
 > 1. URL を `charizard` に変えて、タイプが2つ表示されることを確認しましょう。
@@ -649,12 +684,8 @@ public class Main {
 
 ### 実行
 
-VS Code で `Main.java` を開いて、`main` の上の **`Run`** をクリック。
-ターミナルで実行する場合は、`pom.xml` で `exec.mainClass` を `pokemon.Main` にしてあるので、クラスの指定はいりません。
-
-```
-mvn compile exec:java
-```
+VS Code で `Main.java` を開いて、エディタ右上の **Run▷ボタン** をクリックします。
+下のターミナルに「ポケモンの名前…」と表示されたら、そこに入力します。
 
 ### 実行結果
 
@@ -742,7 +773,7 @@ sequenceDiagram
              Java では Jackson を使って get("キー").asText() / asInt() で取り出す
 
  ③ Maven   … pom.xml にライブラリを書くと、自動でダウンロードしてくれる
-             mvn compile exec:java でコンパイル＆実行
+             VS Code では Java 拡張機能の中の Maven が使われる → Run▷ボタンで実行
 ```
 
 ### Web API を使うときのマナー
@@ -847,15 +878,64 @@ https://pokeapi.co/api/v2/pokemon-species/25
 
 ---
 
+## 参考：コマンドで自分でコンパイル・実行する
+
+授業では VS Code の Run▷ボタンを使いますが、Maven を PC にインストールすると、
+ターミナルで **`mvn` コマンド** を使って、自分でコンパイル・実行することもできます。
+VS Code の Run▷ボタンは、裏でこれと同じようなこと（`pom.xml` を読む → ライブラリを用意 → コンパイル → 実行）をしています。
+
+### 準備
+
+1. [Maven のインストール手順](maven-install.md) を見て、Maven をインストールする
+2. ターミナルで `mvn -v` と入力して、`Apache Maven 3.x.x` と表示されることを確認する
+
+### コマンド
+
+コマンドは、**`pom.xml` があるフォルダ（`pokemon-get`）** で実行します。
+
+```
+# 完成版を実行（pom.xml の exec.mainClass に書いた pokemon.Main）
+mvn compile exec:java
+
+# 実行するクラスを指定する
+mvn compile exec:java -Dexec.mainClass=pokemon.Step1
+mvn compile exec:java -Dexec.mainClass=pokemon.Step2
+```
+
+| コマンド | やること |
+| --- | --- |
+| `mvn compile` | コンパイルする（初回はライブラリのダウンロードもする） |
+| `mvn exec:java` | 実行する（`pom.xml` の `exec.mainClass` に書いたクラス） |
+| `mvn compile exec:java` | コンパイルしてから実行する（**いつもこれでOK**） |
+| `mvn compile exec:java -Dexec.mainClass=pokemon.Step1` | 実行するクラスを指定する |
+| `mvn clean` | コンパイルでできた `target` フォルダを消す |
+
+- 初回は **ダウンロードに少し時間がかかります**。`BUILD SUCCESS` と出れば成功です。
+- ダウンロードしたライブラリは、自分のPCの `ユーザーフォルダ/.m2` に保存されるので、2回目からは速くなります。
+- 余計なメッセージを減らしたいときは `-q` をつけます（例：`mvn -q compile exec:java`）。
+
+> **💡 なぜ `javac` と `java` だけではダメなの？**
+> `javac` は Jackson がどこにあるか知らないので、`パッケージcom.fasterxml.jackson.databindは存在しません` というエラーになります。
+> Jackson を用意して場所を教えてくれるのが、Maven（または VS Code の Java 拡張機能）です。
+
+### コマンドで実行するときのトラブル
+
+| 症状 | 原因と対処 |
+| --- | --- |
+| `mvn` が認識されない | Maven がインストールされていない、または PATH が通っていない → [インストール手順](maven-install.md) |
+| `there is no POM in this directory` | `pom.xml` がないフォルダでコマンドを実行している。`cd pokemon-get` する |
+| `BUILD FAILURE` と出る | `[ERROR]` の行を読む。`pom.xml` の書きまちがい（タグの閉じ忘れなど）が多い |
+
+---
+
 ## こまったときは
 
 | 症状 | 原因と対処 |
 | --- | --- |
-| `mvn` が認識されない | Maven がインストールされていない、または PATH が通っていない → [インストール手順](maven-install.md)。VS Code の Run ボタンなら Maven なしでも実行できる |
-| `パッケージcom.fasterxml.jackson.databindは存在しません` | `javac` や Code Runner で実行している。Run ボタンか `mvn` で実行する → [実行のしかた](how-to-run.md) |
-| `BUILD FAILURE` と出る | `[ERROR]` の行を読む。`pom.xml` の書きまちがい（タグの閉じ忘れなど）が多い |
-| `import com.fasterxml...` に赤い波線 | `mvn compile` を実行する。VS Code で `pokemon-get` フォルダを開いているか確認 |
-| `there is no POM in this directory` | `pom.xml` がないフォルダでコマンドを実行している。`cd pokemon-get` する |
+| Run▷ボタンが表示されない | `.java` ファイルを開いているか確認。Extension Pack for Java が入っているか確認 |
+| `パッケージcom.fasterxml.jackson.databindは存在しません` | `javac` や Code Runner で実行している。**Run▷ボタン**（Run Java）で実行する → [実行のしかた](how-to-run.md) |
+| `import com.fasterxml...` に赤い波線 | VS Code で `pokemon-get` フォルダを開いているか確認。`Ctrl + Shift + P` →「Java: Reload Projects」 |
+| `pom.xml` に赤い波線・エラー | タグの閉じ忘れやつづりのまちがいがないか確認 |
 | `ClassNotFoundException: pokemon.Step1` | ファイルの場所（`src/main/java/pokemon/`）と `package pokemon;` が合っているか確認 |
 | `ConnectException` などのエラー | インターネットにつながっているか確認 |
 | 日本語が文字化けする | ターミナルで `chcp 65001` を実行してからもう一度実行してみる |
