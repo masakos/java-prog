@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ① このプロジェクトの名前 -->
+    <groupId>com.example</groupId>
+    <artifactId>pokemon-get</artifactId>
+    <version>1.0</version>
+
+    <!-- ② 設定（Javaのバージョンと文字コード） -->
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- mvn exec:java で実行するクラス（-Dexec.mainClass=... で変更できる） -->
+        <exec.mainClass>pokemon.Main</exec.mainClass>
+    </properties>
+
+    <!-- ③ 使いたいライブラリ（JSONを読むための Jackson） -->
+    <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.23.0</version>
+        </dependency>
+    </dependencies>
+
+    <!-- ④ mvn exec:java で実行するための設定 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.7.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

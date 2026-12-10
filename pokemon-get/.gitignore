@@ -1,0 +1,2 @@
+# Maven がつくるフォルダ（mvn clean で消せる）
+target/
