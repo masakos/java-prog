@@ -2,23 +2,26 @@ package todoapp;
 
 import java.time.LocalDate;
 
+// タスク1件分のデータ（tasks テーブルの1行）を入れておくクラス
 public class Task {
+    private int id;
     private String title;
-    private boolean completed;
     private LocalDate dueDate;
+    private boolean completed;
 
-    public Task(String title, LocalDate dueDate) {
+    public Task(int id, String title, LocalDate dueDate, boolean completed) {
+        this.id = id;
         this.title = title;
-        this.completed = false;
-    }
-
-    public void complete() {
-        completed = true;
+        this.dueDate = dueDate;
+        this.completed = completed;
     }
 
     public void show() {
-        System.out.println(
-                title + "：" + (completed ? "完了" : "未完了"));
+        String status = completed ? "完了" : "未完了";
+        if (isOverdue()) {
+            status = status + " ※期限切れ";
+        }
+        System.out.println(id + " : " + title + "（期限 " + dueDate + "） " + status);
     }
 
     public boolean isOverdue() {
