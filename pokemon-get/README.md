@@ -450,6 +450,8 @@ VS Code で `Step1.java` を開いて、エディタ右上の **Run▷ボタン*
 
 Maven でダウンロードした **Jackson** を使って、JSON から値を取り出します。
 
+Jackson: `https://github.com/FasterXML/jackson-databind`
+
 `src/main/java/pokemon/Step2.java`
 
 ```java
@@ -865,10 +867,9 @@ https://pokeapi.co/api/v2/pokemon-species/25
     }
 ```
 
-`getPokemon` の中で、`name` を取り出したあとに呼び出します。
+`Pokemon` クラスに、日本語の名前(japaneseName)を渡せるように、日本語名を取得します。
 
 ```java
-        String name = root.get("name").asText();
         String japaneseName = getJapaneseName(id);   // ← 追加
 ```
 
