@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java 補講プリント 解答・解説</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic&display=swap">
+<style>
+/* hokou_print.html と同じ見た目の解答・解説プリント（A4 2枚） */
+:root{color-scheme:light dark;--desk:light-dark(#dfe4e1,#1b2421);--ink:#111;--green:#00463c;--line:#9aa5a1;--red:#d0021b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);font:10pt/1.55 "BIZ UDPGothic","Yu Gothic","Meiryo",sans-serif;color:var(--ink)}
+.bar{max-width:210mm;margin:16px auto 0;padding:0 4px;color:light-dark(#223,#dde);font-size:14px}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;padding:9mm 11mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25);overflow:hidden}
+header{border-bottom:2px solid var(--green);padding-bottom:6px;margin-bottom:8px}
+h1{margin:0;font-size:16pt;line-height:1.1;color:var(--green)}
+.sub{margin:2px 0 0;font-size:9.5pt}
+section{margin-bottom:5px;break-inside:avoid}
+h2{margin:0 0 3px;padding:2px 10px;font-size:11pt;line-height:1.3;background:var(--green);color:#fff;border-radius:3px}
+h2 small{font-weight:400;font-size:9pt;margin-left:8px;opacity:.9}
+table{width:100%;border-collapse:collapse;font-size:8.4pt;line-height:1.35}
+th,td{border:1px solid var(--line);padding:1px 6px;vertical-align:top;text-align:left}
+th{background:#eef5f2;font-weight:700;white-space:nowrap}
+td.no{width:2.2em;text-align:center;color:#555}
+td.where{width:17em}
+td.a{width:9.5em;white-space:nowrap;color:var(--red);font-weight:700;font-family:"BIZ UDGothic","Consolas",monospace}
+code{font-family:"BIZ UDGothic","Consolas",monospace;font-size:.95em}
+.point{margin:3px 0 0;padding:2px 9px;background:#fff6e5;border-left:3px solid #e0a000;font-size:8.4pt;line-height:1.45}
+.point b{color:#8a5a00}
+.foot{margin-top:6px;font-size:8.5pt;color:#555;text-align:right}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .bar{display:none}
+  .sheet{margin:0;box-shadow:none;break-after:page;height:297mm}
+  .sheet:last-child{break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:830px){
+  .sheet{width:auto;min-height:0;margin:12px 8px;padding:16px}
+  td.where,td.a{width:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">印刷：Ctrl+P → 用紙 A4、余白「なし」、「背景のグラフィック」オン　／　問題は <a href="hokou_print.html">hokou_print.html</a></div>
+
+<!-- ===================== 1枚目 ===================== -->
+<div class="sheet">
+  <header>
+    <h1>Java 補講プリント 解答・解説 ①</h1>
+    <p class="sub">new とコンストラクタ ／ カプセル化 ／ コレクション　（□ は上から順に番号をつけています）</p>
+  </header>
+
+  <section>
+    <h2>1. new とコンストラクタ</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>public □(String title…</code></td><td class="a">Book</td><td>コンストラクタの名前はクラス名と同じ。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>□.title = title;</code></td><td class="a">this</td><td>引数の <code>title</code> とフィールドの <code>title</code> を区別するため、フィールドの方に <code>this.</code> をつける。</td></tr>
+      <tr><td class="no">3</td><td class="where">コード：<code>Book b1 = □ Book(…)</code></td><td class="a">new</td><td><code>new クラス名(引数)</code> でインスタンスを作る。</td></tr>
+      <tr><td class="no">4</td><td class="where">説明：□ でインスタンスを作るとき</td><td class="a">new</td><td><code>new</code> したときに、コンストラクタが自動で呼ばれる。</td></tr>
+      <tr><td class="no">5</td><td class="where">説明：名前は □ と同じ</td><td class="a">クラス名</td><td><code>main</code> はプログラムの入口となるメソッドの名前なので、ちがう。</td></tr>
+      <tr><td class="no">6</td><td class="where">説明：□ を書かない</td><td class="a">戻り値の型</td><td><code>public void Book(…)</code> と書くと、コンストラクタではなく、ふつうのメソッドになってしまう。</td></tr>
+    </table>
+    <p class="point"><b>ポイント</b>　コンストラクタ ＝「クラス名と同じ名前」「戻り値の型なし」「new のときに自動で呼ばれる」の3つをセットで覚えよう。</p>
+  </section>
+
+  <section>
+    <h2>2. カプセル化（private と public）</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>□ int balance;</code></td><td class="a">private</td><td>残高は大事なデータなので、外から直接さわれないようにする。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>public int □()</code></td><td class="a">getBalance</td><td>使う側の最後の行で <code>a.getBalance()</code> を呼んでいる。値を取り出すので「ゲッター」。</td></tr>
+      <tr><td class="no">3</td><td class="where">コード：<code>if (amount □ 0)</code></td><td class="a">&gt;</td><td>コメントに「0より大きい時だけ」とある。マイナスの金額は入金させない。</td></tr>
+      <tr><td class="no">4</td><td class="where">説明：フィールドを □ にして</td><td class="a">private</td><td>private ＝ そのクラスの中からしか使えない。</td></tr>
+      <tr><td class="no">5</td><td class="where">説明：□ なメソッドを通して</td><td class="a">public</td><td>public ＝ どこからでも使える。</td></tr>
+      <tr><td class="no">6</td><td class="where">出力</td><td class="a">500</td><td><code>deposit(500)</code> で 500 になる。<code>deposit(-300)</code> は <code>-300 &gt; 0</code> が false なので、何もしない。だから 500 のまま（200 ではない）。</td></tr>
+      <tr><td class="no">7</td><td class="where"><code>a.balance = 1000;</code></td><td class="a">コンパイルエラー</td><td><code>balance</code> は private なので、Account クラスの外からは書けない。実行する前に、コンパイルの時点でエラーになる。</td></tr>
+    </table>
+    <p class="point"><b>ポイント</b>　カプセル化すると、<code>deposit</code> の if 文のような「チェック」を必ず通すことになり、おかしな値（マイナスの入金）を防げる。</p>
+  </section>
+
+  <section>
+    <h2>3. コレクション（ArrayList・HashMap）</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>list.□("りんご")</code></td><td class="a">add</td><td>ArrayList の最後に要素を追加する。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>list.□()</code>（出力 3）</td><td class="a">size</td><td>要素の数を返す。3つ add したので 3。</td></tr>
+      <tr><td class="no">3</td><td class="where">コード：<code>list.□(1)</code>（出力 みかん）</td><td class="a">get</td><td>番号を指定して取り出す。番号は 0 から始まるので、1 は2番目の「みかん」。</td></tr>
+      <tr><td class="no">4</td><td class="where">コード：<code>for (String s □ list)</code></td><td class="a">:</td><td>拡張for文は <code>for (型 変数 : コレクション)</code>。「list の中身を1つずつ s に入れる」という意味。</td></tr>
+      <tr><td class="no">5</td><td class="where">コード：<code>map.□("りんご", 120)</code></td><td class="a">put</td><td>HashMap にキーと値の組を保存する。取り出すときは <code>get(キー)</code>。</td></tr>
+      <tr><td class="no">6</td><td class="where">説明：番号は □ から始まる</td><td class="a">0</td><td><code>list.get(0)</code> が1番目（りんご）。</td></tr>
+      <tr><td class="no">7</td><td class="where">説明：□ と値を組にして</td><td class="a">キー</td><td>「りんご」がキー、120 が値。キーを指定すると値が取り出せる。</td></tr>
+      <tr><td class="no">8</td><td class="where">最後の行の出力</td><td class="a">120</td><td><code>map.get("りんご")</code> で、キー「りんご」の値 120 が返る。</td></tr>
+    </table>
+  </section>
+  <p class="foot">裏（2枚目）に続く</p>
+</div>
+
+<!-- ===================== 2枚目 ===================== -->
+<div class="sheet">
+  <header>
+    <h1>Java 補講プリント 解答・解説 ②</h1>
+    <p class="sub">ファイル入出力 ／ データベース操作 ／ 例外処理</p>
+  </header>
+
+  <section>
+    <h2>4. ファイル入出力</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>new □("memo.txt"…)</code>（書き込み）</td><td class="a">FileWriter</td><td>書き込み用にファイルを開く。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>writer.□("おはよう…")</code></td><td class="a">write</td><td>文字列をファイルに書く。</td></tr>
+      <tr><td class="no">3</td><td class="where">コード：<code>"おはよう□"</code></td><td class="a">\n</td><td>改行を表す。コメントに「改行つき」とある。</td></tr>
+      <tr><td class="no">4</td><td class="where">コード：<code>writer.□()</code></td><td class="a">close</td><td>ファイルを閉じる。</td></tr>
+      <tr><td class="no">5</td><td class="where">コード：<code>new □("memo.txt"…)</code>（読み込み）</td><td class="a">FileReader</td><td>読み込み用にファイルを開く。</td></tr>
+      <tr><td class="no">6</td><td class="where">コード：<code>reader.□()</code></td><td class="a">read</td><td>1文字読んで、その文字を数値（int）で返す。</td></tr>
+      <tr><td class="no">7</td><td class="where">コード：<code>while (ch != □)</code></td><td class="a">-1</td><td>読む文字がなくなると -1 が返るので、-1 でない間くり返す。</td></tr>
+      <tr><td class="no">8</td><td class="where">コード：<code>(□) ch</code></td><td class="a">char</td><td>int の数値を、文字（char）に変換（キャスト）して表示する。</td></tr>
+      <tr><td class="no">9</td><td class="where">説明：なくなると □ を返す</td><td class="a">-1</td><td>0 は文字としてありうる値なので、「終わり」の印には使えない。</td></tr>
+      <tr><td class="no">10</td><td class="where">説明：すでにあれば □ される</td><td class="a">上書き</td><td>前の内容は消える。追加したいときは <code>new FileWriter("memo.txt", StandardCharsets.UTF_8, true)</code> のように、最後に <code>true</code> を渡す。</td></tr>
+      <tr><td class="no">11</td><td class="where">説明：必ず □ する</td><td class="a">close</td><td>書いた内容は、close したときにまとめてファイルに書き出されることがある。</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. データベース操作（JDBC）</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>DriverManager.□(…)</code></td><td class="a">getConnection</td><td>DB に接続して、Connection を受け取る。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>WHERE id = □</code></td><td class="a">?</td><td>あとから値を入れる場所。次の行の <code>setInt(1, 3)</code> で、1つ目の ? に 3 が入る。</td></tr>
+      <tr><td class="no">3</td><td class="where">コード：<code>ps.□()</code></td><td class="a">executeQuery</td><td>SELECT なので executeQuery。結果は ResultSet で返る。</td></tr>
+      <tr><td class="no">4</td><td class="where">コード：<code>while (rs.□())</code></td><td class="a">next</td><td>次の行に進む。行がなくなると false になり、while が終わる。</td></tr>
+      <tr><td class="no">5</td><td class="where">コード：<code>rs.□("title")</code></td><td class="a">getString</td><td>title は文字列なので getString。数値の列なら getInt。</td></tr>
+      <tr><td class="no">6</td><td class="where">コード：<code>conn.□()</code></td><td class="a">close</td><td>開いたのと逆の順番（rs → ps → conn）で閉じる。</td></tr>
+      <tr><td class="no">7</td><td class="where">説明：結果を取り出す → □</td><td class="a">閉じる</td><td>DB 操作の流れ：①接続 → ②SQL 実行 → ③結果を取り出す → ④閉じる。</td></tr>
+      <tr><td class="no">8</td><td class="where">説明：SELECT は □</td><td class="a">executeQuery</td><td>結果の表（ResultSet）を返す。</td></tr>
+      <tr><td class="no">9</td><td class="where">説明：INSERT・UPDATE・DELETE は □</td><td class="a">executeUpdate</td><td>変更した行の数（int）を返す。</td></tr>
+    </table>
+    <p class="point"><b>ポイント</b>　値を SQL の文字列に <code>+</code> でつなげず、<code>?</code> と PreparedStatement を使うと、SQL インジェクションを防げる。</p>
+  </section>
+
+  <section>
+    <h2>6. 例外処理</h2>
+    <table>
+      <tr><th>番号</th><th>場所</th><th>答え</th><th>解説</th></tr>
+      <tr><td class="no">1</td><td class="where">コード：<code>} □ (NumberFormatException e)</code></td><td class="a">catch</td><td>try の中で起きた例外を受け取る。<code>throw</code> は例外を「投げる」ときに使う。</td></tr>
+      <tr><td class="no">2</td><td class="where">コード：<code>} □ {</code></td><td class="a">finally</td><td>例外があってもなくても最後に実行される部分。</td></tr>
+      <tr><td class="no">3</td><td class="where">説明：try の残りの処理は □</td><td class="a">飛ばされ</td><td>例外が起きた行より後ろ（"B" の表示）は実行されない。</td></tr>
+      <tr><td class="no">4</td><td class="where">説明：finally の中は □ 実行</td><td class="a">必ず</td><td>ファイルや DB を閉じる処理などを書くのに使う。</td></tr>
+      <tr><td class="no">5</td><td class="where">出力（順に）</td><td class="a">A→C→D→E</td><td>"A" を表示 → <code>parseInt("abc")</code> で NumberFormatException → "B" は飛ばされる → catch で "C" → finally で "D" → try-catch の後の "E"。</td></tr>
+    </table>
+    <p class="point"><b>ポイント</b>　catch で例外を受け取ったので、プログラムは止まらずに最後の "E" まで実行される。もし catch が無かったら、"A" と "D" を表示したあとでプログラムが止まり、"E" は表示されない。</p>
+  </section>
+</div>
+
+</body>
+</html>
