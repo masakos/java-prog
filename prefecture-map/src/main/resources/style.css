@@ -1,0 +1,27 @@
+/* 訪問した数（6 / 47 都道府県） */
+.summary {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+/* 達成度のバー */
+.progress-bar {
+    -fx-accent: #f76707;
+}
+
+/* 都道府県を選ぶリスト */
+.combo-box {
+    -fx-font-size: 16px;
+}
+
+/* 地図の背景（海） */
+.japan-map {
+    -fx-background-color: #f4f9fc;
+}
+
+/* 「記録を追加」ボタン */
+.add-button {
+    -fx-base: #f76707;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
