@@ -1,6 +1,8 @@
 package todo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -16,10 +18,11 @@ import javafx.stage.Stage;
 // TODO 管理の GUI アプリ（表示・登録・更新）
 public class App extends Application {
     private TaskRepository repository = new TaskRepository();
-    private ListView<Task> listView = new ListView<>();
+    private List<Task> tasks = new ArrayList<>();   // 表示中のタスク（listView と同じ順番）
+    private ListView<String> listView = new ListView<>();
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws Exception {
         repository.createTable();
 
         // ① 部品をつくる
@@ -35,18 +38,27 @@ public class App extends Application {
             if (title.isEmpty()) {
                 return;
             }
-            repository.add(title, datePicker.getValue());
-            titleField.clear();
-            refresh();
+            try {
+                repository.add(title, datePicker.getValue());
+                titleField.clear();
+                refresh();
+            } catch (Exception ex) {
+                System.out.println("登録できませんでした: " + ex.getMessage());
+            }
         });
 
         completeButton.setOnAction(e -> {
-            Task selected = listView.getSelectionModel().getSelectedItem();
-            if (selected == null) {
+            int index = listView.getSelectionModel().getSelectedIndex();
+            if (index == -1) {
                 return;
             }
-            repository.complete(selected.getId());
-            refresh();
+            Task selected = tasks.get(index);
+            try {
+                repository.complete(selected.getId());
+                refresh();
+            } catch (Exception ex) {
+                System.out.println("更新できませんでした: " + ex.getMessage());
+            }
         });
 
         // ③ 部品をならべる（HBox: 横にならべる / VBox: 縦にならべる）
@@ -62,7 +74,11 @@ public class App extends Application {
     }
 
     // DB からタスクを読み直して、リストに表示する
-    private void refresh() {
-        listView.getItems().setAll(repository.findAll());
+    private void refresh() throws Exception {
+        tasks = repository.findAll();
+        listView.getItems().clear();
+        for (Task task : tasks) {
+            listView.getItems().add(task.getDisplayText());
+        }
     }
 }

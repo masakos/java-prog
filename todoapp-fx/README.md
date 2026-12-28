@@ -27,7 +27,7 @@
 
 | | 学ぶこと | ひとことで |
 | --- | --- | --- |
-| ① | **JavaFX** | Java で画面（ウィンドウ・ボタン・リストなど）をつくるライブラリ |
+| ① | **JavaFX** | Java で画面（ウィンドウ・ボタン・リストなど）をつくる **フレームワーク**（→ Step 3） |
 | ② | **イベント処理** | 「ボタンが押されたら、これをする」を書く方法 |
 | ③ | **Maven で JavaFX と SQLite を用意する** | jar を手で入れずに、`pom.xml` に書くだけで使う |
 
@@ -142,25 +142,35 @@ public class Task {
         return id;
     }
 
-    public boolean isOverdue() {
-        return !completed && LocalDate.now().isAfter(dueDate);
-    }
-
-    // ListView は、この toString() の文字を1行として表示する
-    @Override
-    public String toString() {
-        String status = completed ? "✔ 完了" : "未完了";
+    // 一覧に表示する1行分の文字列を返す
+    public String getDisplayText() {
+        String status = "未完了";
+        if (completed) {
+            status = "✔ 完了";
+        }
         if (isOverdue()) {
             status = status + " ※期限切れ";
         }
         return title + "（期限 " + dueDate + "） " + status;
+    }
+
+    public boolean isOverdue() {
+
+        // 今日が期限日を過ぎているか確認する
+        boolean overdue = LocalDate.now().isAfter(dueDate);
+
+        // 完了していないか確認する
+        boolean notCompleted = !completed;
+
+        // 未完了で、期限を過ぎている場合は true
+        return notCompleted && overdue;
     }
 }
 ```
 
 | CLI 版からの変更 | 理由 |
 | --- | --- |
-| `show()`（`println`）→ **`toString()`**（文字列を返す） | GUI では画面に `println` しない。**ListView は、入れたオブジェクトの `toString()` を表示する** |
+| `show()`（`println`）→ **`getDisplayText()`**（文字列を返す） | GUI では画面に `println` しない。**返した文字列を ListView に入れて表示する** |
 | `getId()` を追加 | リストで選んだタスクの id を取り出して、「完了にする」に使うため |
 
 ### TaskRepository.java
@@ -172,30 +182,21 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 // データベース（tasks テーブル）とやりとりする係
+// Step1〜4 でやったことを、メソッドにまとめたクラス
 public class TaskRepository {
     private static final String URL = "jdbc:sqlite:todo.db";
 
-    // 1つの SQL（? 入り）を実行する。CREATE / INSERT / UPDATE で使う
-    private void execute(String sql, Object... params) {
-        try (Connection conn = DriverManager.getConnection(URL);
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
-            }
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void createTable() {
-        execute("""
+    // テーブルをつくる（Step1）
+    public void createTable() throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        Statement stmt = conn.createStatement();
+        stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS tasks (
                     id        INTEGER PRIMARY KEY AUTOINCREMENT,
                     title     TEXT    NOT NULL,
@@ -203,49 +204,61 @@ public class TaskRepository {
                     completed INTEGER NOT NULL DEFAULT 0
                 )
                 """);
+        stmt.close();
+        conn.close();
     }
 
-    public void add(String title, LocalDate dueDate) {
-        execute("INSERT INTO tasks (title, due_date) VALUES (?, ?)", title, dueDate.toString());
+    // タスクを登録する（Step2）
+    public void add(String title, LocalDate dueDate) throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO tasks (title, due_date) VALUES (?, ?)");
+        ps.setString(1, title);
+        ps.setString(2, dueDate.toString()); // LocalDate → "2026-12-20"
+        ps.executeUpdate();
+        ps.close();
+        conn.close();
     }
 
-    public void complete(int id) {
-        execute("UPDATE tasks SET completed = 1 WHERE id = ?", id);
-    }
+    // タスクを全部取り出す（Step3）
+    public List<Task> findAll() throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "SELECT id, title, due_date, completed FROM tasks ORDER BY id");
+        ResultSet rs = ps.executeQuery();
 
-    public List<Task> findAll() {
         List<Task> tasks = new ArrayList<>();
-        try (Connection conn = DriverManager.getConnection(URL);
-             PreparedStatement ps = conn.prepareStatement(
-                     "SELECT id, title, due_date, completed FROM tasks ORDER BY id");
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                tasks.add(new Task(
-                        rs.getInt("id"),
-                        rs.getString("title"),
-                        LocalDate.parse(rs.getString("due_date")),
-                        rs.getInt("completed") == 1));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        while (rs.next()) {
+            int id = rs.getInt("id");
+            String title = rs.getString("title");
+            LocalDate dueDate = LocalDate.parse(rs.getString("due_date")); // "2026-12-20" → LocalDate
+            boolean completed = rs.getInt("completed") == 1;
+            tasks.add(new Task(id, title, dueDate, completed));
         }
+
+        rs.close();
+        ps.close();
+        conn.close();
         return tasks;
+    }
+
+    // タスクを完了にする（Step4）
+    // 戻り値: 更新できたら true、その id が無かったら false
+    public boolean complete(int id) throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "UPDATE tasks SET completed = 1 WHERE id = ?");
+        ps.setInt(1, id);
+        int count = ps.executeUpdate();
+        ps.close();
+        conn.close();
+        return count > 0;
     }
 }
 ```
 
-SQL は CLI 版と **まったく同じ** です。コードを短くするために、3つの工夫をしています。
-
-| 工夫 | 説明 |
-| --- | --- |
-| **try-with-resources**<br>`try (Connection conn = ...) { }` | `try ( )` の中でつくったものは、`{ }` を出るときに **自動で close される**。`close()` を書かなくてよく、書き忘れもなくなる |
-| **`execute` メソッドにまとめる** | CREATE・INSERT・UPDATE は「SQL を準備 → `?` に値を入れる → `executeUpdate`」が同じなので、1つのメソッドにまとめた |
-| **`Object... params`**（可変長引数） | 引数を **いくつでも** 渡せる。`execute(sql, title, date)` と書くと、`params` は `{title, date}` の配列になる。`setObject` は、文字列でも数値でも入れられる |
-
-> **💡 なぜ `RuntimeException` にするの？**
-> `SQLException` は「`throws` を書くか `try-catch` しなさい」と言われる例外です。
-> ボタンを押したときの処理（Step 3）では `throws` を書けないので、
-> ここで `RuntimeException`（`throws` を書かなくてよい例外）に包み直しています。
+1行目の `package` 以外は、CLI 版と **まったく同じ** です。CLI 版からそのままコピーして、`package todo;` に変えるだけで使えます。
+（コメントの Step1〜4 は、[todoapp](../todoapp/README.md) の Step のことです）
 
 > **💡 DB の場所**
 > `jdbc:sqlite:todo.db` は、**`todoapp-fx` フォルダの直下** に `todo.db` をつくります。
@@ -254,6 +267,47 @@ SQL は CLI 版と **まったく同じ** です。コードを短くするた�
 ---
 
 ## Step 3：画面をつくる（App.java）
+
+### フレームワークとは？
+
+**フレームワーク** は、アプリの **骨組み（わく組み）** です。
+全体の流れはフレームワークが用意してくれているので、私たちは **決められた場所に、自分の処理を書くだけ** です。JavaFX は、画面をつくるためのフレームワークです。
+
+ライブラリとのちがいは、**どちらがどちらを呼ぶか** です。
+
+| | 呼び出す向き | 例 |
+| --- | --- | --- |
+| **ライブラリ** | **自分のコードが**、必要なときに呼ぶ | `LocalDate.now()` を自分で呼ぶ |
+| **フレームワーク** | **フレームワークが**、自分のコードを呼ぶ | `start` メソッドを JavaFX が呼ぶ |
+
+このアプリで、JavaFX がやってくれることと、自分で書くことは次のとおりです。
+
+| JavaFX がやってくれる | 自分で書く |
+| --- | --- |
+| 起動の準備をして、`start` を呼ぶ | `start` の中身（どんな画面にするか） |
+| ボタンが押されるのを待って、登録した処理を呼ぶ | `setOnAction` に渡す処理（押されたら何をするか） |
+
+### 復習：継承とオーバーライド
+
+JavaFX に「自分の処理を書く場所」を伝えるために、[chapter10](../chapter10/README.md) で学んだ **継承** と **オーバーライド** を使います。
+
+```java
+public class App extends Application {      // ① 継承
+    @Override                               // ② オーバーライドの目印
+    public void start(Stage stage) throws Exception {
+        // ここに自分の画面をつくる
+    }
+}
+```
+
+| | 意味 | chapter10 では | このアプリでは |
+| --- | --- | --- | --- |
+| ① **継承**<br>`extends` | 親クラスの機能を引き継ぐ | `PaperBook` が `Book` を継承 | `App` が `Application`（JavaFX のクラス）を継承 |
+| ② **オーバーライド**<br>`@Override` | 親クラスのメソッドを、子クラスで書き直す | `display()` を書き直した | `start()` を書き直す |
+
+- 親クラスの `Application` では、`start` は **名前だけ決まっていて、中身がありません**。中身は、使う人が必ず書く決まりです。
+- `App` で `start` を書いておくと、起動したときに **JavaFX がその `start` を呼んで** くれます。自分で `start(...)` と呼ぶ必要はありません。
+- `@Override` を付けておくと、`strat` のように名前を書きまちがえたときに、コンパイルエラーで教えてくれます。
 
 ### JavaFX の画面のしくみ
 
@@ -279,7 +333,7 @@ Stage（ウィンドウ）
 | `TextField` | 1行の文字入力欄 |
 | `DatePicker` | 日付入力欄。📅 を押すとカレンダーが出る。`getValue()` で `LocalDate` が取れる |
 | `Button` | ボタン |
-| `ListView<Task>` | 一覧。`Task` を入れると、`toString()` の文字が1行ずつ表示される |
+| `ListView<String>` | 一覧。文字列を入れると、1行ずつ表示される |
 
 ### App.java
 
@@ -287,6 +341,8 @@ Stage（ウィンドウ）
 package todo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -302,10 +358,11 @@ import javafx.stage.Stage;
 // TODO 管理の GUI アプリ（表示・登録・更新）
 public class App extends Application {
     private TaskRepository repository = new TaskRepository();
-    private ListView<Task> listView = new ListView<>();
+    private List<Task> tasks = new ArrayList<>();   // 表示中のタスク（listView と同じ順番）
+    private ListView<String> listView = new ListView<>();
 
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws Exception {
         repository.createTable();
 
         // ① 部品をつくる
@@ -321,18 +378,27 @@ public class App extends Application {
             if (title.isEmpty()) {
                 return;
             }
-            repository.add(title, datePicker.getValue());
-            titleField.clear();
-            refresh();
+            try {
+                repository.add(title, datePicker.getValue());
+                titleField.clear();
+                refresh();
+            } catch (Exception ex) {
+                System.out.println("登録できませんでした: " + ex.getMessage());
+            }
         });
 
         completeButton.setOnAction(e -> {
-            Task selected = listView.getSelectionModel().getSelectedItem();
-            if (selected == null) {
+            int index = listView.getSelectionModel().getSelectedIndex();
+            if (index == -1) {
                 return;
             }
-            repository.complete(selected.getId());
-            refresh();
+            Task selected = tasks.get(index);
+            try {
+                repository.complete(selected.getId());
+                refresh();
+            } catch (Exception ex) {
+                System.out.println("更新できませんでした: " + ex.getMessage());
+            }
         });
 
         // ③ 部品をならべる（HBox: 横にならべる / VBox: 縦にならべる）
@@ -348,8 +414,12 @@ public class App extends Application {
     }
 
     // DB からタスクを読み直して、リストに表示する
-    private void refresh() {
-        listView.getItems().setAll(repository.findAll());
+    private void refresh() throws Exception {
+        tasks = repository.findAll();
+        listView.getItems().clear();
+        for (Task task : tasks) {
+            listView.getItems().add(task.getDisplayText());
+        }
     }
 }
 ```
@@ -378,8 +448,15 @@ addButton.setOnAction(e -> {
 | [登録] | 入力欄の文字と日付で `repository.add` → 入力欄を空にする → 一覧を更新 | メニュー `2` |
 | [完了にする] | リストで選ばれているタスクの id で `repository.complete` → 一覧を更新 | メニュー `3` |
 
-- `listView.getSelectionModel().getSelectedItem()` … リストで **クリックして選んでいる** `Task`。何も選んでいなければ `null`。
+- `listView.getSelectionModel().getSelectedIndex()` … リストで **クリックして選んでいる行の番号**（0 から始まる）。何も選んでいなければ `-1`。
+- `tasks.get(index)` … `tasks` と `listView` は同じ順番なので、行の番号で、選んだ `Task` を取り出せる。
 - `if (... ) { return; }` … タイトルが空、または何も選ばれていないときは、何もしないで終わります。
+- `try { ... } catch (Exception ex) { ... }` … DB の処理で例外が起きたときに、メッセージをターミナルに表示します。
+
+> **💡 なぜ `throws Exception` ではなく `try-catch` なの？**
+> `repository.add` などのメソッドには `throws Exception` が付いているので、呼び出す側でも例外の対応が必要です。
+> `start` や `refresh` には `throws Exception` を書けますが、**`setOnAction` のラムダ式の中には書けません**。
+> そこで、ボタンの処理では `try-catch` で例外をつかまえます。
 
 ### ③ 部品をならべる
 
@@ -403,10 +480,15 @@ stage.show();                                  // 表示する
 ### refresh メソッド
 
 ```java
-listView.getItems().setAll(repository.findAll());
+tasks = repository.findAll();
+listView.getItems().clear();
+for (Task task : tasks) {
+    listView.getItems().add(task.getDisplayText());
+}
 ```
 
-- DB から全部のタスクを読み直して、リストの中身を **まるごと入れかえ** ます。
+- DB から全部のタスクを読み直して、リストを空にしてから、1件ずつ表示用の文字列を入れます。
+- `Task` そのものは `tasks` に残しておき、[完了にする] のときに使います。
 - 起動したとき・登録したとき・完了にしたときに呼んで、画面と DB をそろえます。
 
 ### App の動き
@@ -491,7 +573,9 @@ mvn compile javafx:run
 ## まとめ
 
 ```
- ① JavaFX   … Stage（ウィンドウ）→ Scene（中身）→ VBox / HBox（箱）→ 部品
+ ① JavaFX   … 画面をつくるフレームワーク。Application を継承して start をオーバーライドすると、
+              JavaFX が start を呼んでくれる
+              Stage（ウィンドウ）→ Scene（中身）→ VBox / HBox（箱）→ 部品
               部品を new して、箱に入れて、stage.show() で表示する
 
  ② イベント … button.setOnAction(e -> { 押されたときの処理 });
@@ -504,6 +588,46 @@ mvn compile javafx:run
 CLI 版と GUI 版で **変わったのは画面の部分（Main → App）だけ** です。
 DB の係（`TaskRepository`）とデータ（`Task`）は、ほとんどそのまま使えました。
 **係を分けておく** と、画面を作りかえるときにも、ほかの部分を使い回せます。
+
+---
+
+## フレームワークの使い方の学び方
+
+フレームワークにはたくさんの機能があるので、**全部を覚える必要はありません**。次の順番で、使いながら少しずつ覚えます。
+
+1. **公式の入門（Getting Started）どおりに、小さいサンプルを動かす**
+2. **全体の流れをつかむ** … 「どこに自分の処理を書くのか」「それはいつ呼ばれるのか」（JavaFX なら `start` と `setOnAction`）
+3. **少しだけ変えて、動かしてみる** … 文字・大きさ・ならべ方など、1か所ずつ変えると、何が変わったかわかりやすい
+4. **つくりたいものに必要な機能だけ、そのつど調べる** … 「リストを出したい」→ `ListView` のページを見る
+
+> **⚠️ 検索で見つけたコードを参考にするとき**
+> 古いバージョンの書き方や、まちがいが混ざっていることがあります。**公式ドキュメントでメソッドを確認** して、自分で動かしてみましょう。
+
+### JavaFX の公式ドキュメント
+
+| ドキュメント | 言語 | 使いどき |
+| --- | --- | --- |
+| [Getting Started with JavaFX](https://openjfx.io/openjfx-docs/) | 英語 | 環境の準備と、最初のサンプル（Maven や VS Code での動かし方） |
+| [JavaFX 25 API ドキュメント](https://openjfx.io/javadoc/25/) | 英語 | クラスやメソッドの使い方を調べる（**辞書** のように使う） |
+| [JavaFX スタート・ガイド](https://docs.oracle.com/javase/jp/8/javafx/get-started-tutorial/index.html) | 日本語 | サンプルをつくりながら、基本を学ぶ |
+| [JavaFX UI コンポーネントの操作](https://docs.oracle.com/javase/jp/8/javafx/user-interface-tutorial/index.html) | 日本語 | ボタン・リストなど、部品ごとの使い方を見る |
+
+> **⚠️ 日本語のドキュメントは JavaFX 8（古いバージョン）のもの**
+> 部品の基本的な使い方は今も参考になりますが、環境の準備や起動のしかたは今とちがいます。そこは、この README か英語の Getting Started を見てください。
+
+### API ドキュメントの見方
+
+例として、[Button のページ](https://openjfx.io/javadoc/25/javafx.controls/javafx/scene/control/Button.html) を開いてみましょう。英語のページは、ブラウザの翻訳機能を使ってもかまいません。
+
+| 見る場所 | わかること |
+| --- | --- |
+| 一番上の説明 | 何をするクラスか。短いサンプルコードがのっていることもある |
+| Constructor Summary | `new` のしかた（`new Button("登録")` など） |
+| Method Summary | 使えるメソッドの一覧 |
+| **Methods inherited from class ...** | **親クラスから継承した** メソッドの一覧 |
+
+`setOnAction` は、`Button` 自身のメソッドではなく、親クラスの `ButtonBase` から **継承した** メソッドです。
+さがしているメソッドが見つからないときは、「Methods inherited from class ...」も見てみましょう。
 
 ---
 
@@ -531,7 +655,7 @@ titleField.setOnAction(addButton.getOnAction());
 
 [削除] ボタンを追加して、選んだタスクを削除できるようにしましょう。
 
-1. `TaskRepository` に `delete(int id)` を追加（SQL は `DELETE FROM tasks WHERE id = ?`。`execute` を使えば1行）
+1. `TaskRepository` に `delete(int id)` を追加（SQL は `DELETE FROM tasks WHERE id = ?`。書き方は `complete` とほとんど同じ）
 2. `App` に [削除] ボタンをつくり、[完了にする] ボタンと同じように `setOnAction` を書く
 3. ボタンを横にならべたいときは、`new HBox(8, completeButton, deleteButton)` を `VBox` に入れる
 
@@ -539,6 +663,8 @@ titleField.setOnAction(addButton.getOnAction());
 
 `Label` を使って、リストの下に「全 3 件（未完了 1 件）」のように表示しましょう。
 `refresh()` の中で、`label.setText(...)` すれば、登録・完了のたびに更新されます。
+
+`Label` はまだ使っていない部品です。[Label の API ドキュメント](https://openjfx.io/javadoc/25/javafx.controls/javafx/scene/control/Label.html) で、`new` のしかたを調べてみましょう。
 
 ---
 

@@ -20,17 +20,27 @@ public class Task {
         return id;
     }
 
-    public boolean isOverdue() {
-        return !completed && LocalDate.now().isAfter(dueDate);
-    }
-
-    // ListView は、この toString() の文字を1行として表示する
-    @Override
-    public String toString() {
-        String status = completed ? "✔ 完了" : "未完了";
+    // 一覧に表示する1行分の文字列を返す
+    public String getDisplayText() {
+        String status = "未完了";
+        if (completed) {
+            status = "✔ 完了";
+        }
         if (isOverdue()) {
             status = status + " ※期限切れ";
         }
         return title + "（期限 " + dueDate + "） " + status;
+    }
+
+    public boolean isOverdue() {
+
+        // 今日が期限日を過ぎているか確認する
+        boolean overdue = LocalDate.now().isAfter(dueDate);
+
+        // 完了していないか確認する
+        boolean notCompleted = !completed;
+
+        // 未完了で、期限を過ぎている場合は true
+        return notCompleted && overdue;
     }
 }

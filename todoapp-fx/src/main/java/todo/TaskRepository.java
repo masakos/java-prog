@@ -4,30 +4,21 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 // データベース（tasks テーブル）とやりとりする係
+// Step1〜4 でやったことを、メソッドにまとめたクラス
 public class TaskRepository {
     private static final String URL = "jdbc:sqlite:todo.db";
 
-    // 1つの SQL（? 入り）を実行する。CREATE / INSERT / UPDATE で使う
-    private void execute(String sql, Object... params) {
-        try (Connection conn = DriverManager.getConnection(URL);
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
-            }
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void createTable() {
-        execute("""
+    // テーブルをつくる（Step1）
+    public void createTable() throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        Statement stmt = conn.createStatement();
+        stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS tasks (
                     id        INTEGER PRIMARY KEY AUTOINCREMENT,
                     title     TEXT    NOT NULL,
@@ -35,32 +26,54 @@ public class TaskRepository {
                     completed INTEGER NOT NULL DEFAULT 0
                 )
                 """);
+        stmt.close();
+        conn.close();
     }
 
-    public void add(String title, LocalDate dueDate) {
-        execute("INSERT INTO tasks (title, due_date) VALUES (?, ?)", title, dueDate.toString());
+    // タスクを登録する（Step2）
+    public void add(String title, LocalDate dueDate) throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO tasks (title, due_date) VALUES (?, ?)");
+        ps.setString(1, title);
+        ps.setString(2, dueDate.toString()); // LocalDate → "2026-12-20"
+        ps.executeUpdate();
+        ps.close();
+        conn.close();
     }
 
-    public void complete(int id) {
-        execute("UPDATE tasks SET completed = 1 WHERE id = ?", id);
-    }
+    // タスクを全部取り出す（Step3）
+    public List<Task> findAll() throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "SELECT id, title, due_date, completed FROM tasks ORDER BY id");
+        ResultSet rs = ps.executeQuery();
 
-    public List<Task> findAll() {
         List<Task> tasks = new ArrayList<>();
-        try (Connection conn = DriverManager.getConnection(URL);
-             PreparedStatement ps = conn.prepareStatement(
-                     "SELECT id, title, due_date, completed FROM tasks ORDER BY id");
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                tasks.add(new Task(
-                        rs.getInt("id"),
-                        rs.getString("title"),
-                        LocalDate.parse(rs.getString("due_date")),
-                        rs.getInt("completed") == 1));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        while (rs.next()) {
+            int id = rs.getInt("id");
+            String title = rs.getString("title");
+            LocalDate dueDate = LocalDate.parse(rs.getString("due_date")); // "2026-12-20" → LocalDate
+            boolean completed = rs.getInt("completed") == 1;
+            tasks.add(new Task(id, title, dueDate, completed));
         }
+
+        rs.close();
+        ps.close();
+        conn.close();
         return tasks;
+    }
+
+    // タスクを完了にする（Step4）
+    // 戻り値: 更新できたら true、その id が無かったら false
+    public boolean complete(int id) throws Exception {
+        Connection conn = DriverManager.getConnection(URL);
+        PreparedStatement ps = conn.prepareStatement(
+                "UPDATE tasks SET completed = 1 WHERE id = ?");
+        ps.setInt(1, id);
+        int count = ps.executeUpdate();
+        ps.close();
+        conn.close();
+        return count > 0;
     }
 }
