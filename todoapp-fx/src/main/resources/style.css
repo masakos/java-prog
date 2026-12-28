@@ -1,0 +1,31 @@
+/* 画面全体 */
+.root {
+    -fx-font-size: 14px;
+    -fx-background-color: #f3f6fa;
+}
+
+/* ボタン */
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 16;
+    -fx-cursor: hand;
+}
+
+/* ボタンにマウスをのせたとき */
+.button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+/* リストの1行（中身がある行だけ） */
+.list-cell:filled {
+    -fx-padding: 10;
+}
+
+/* リストで選んでいる行 */
+.list-cell:filled:selected {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1e3a8a;
+}

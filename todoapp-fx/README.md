@@ -30,11 +30,14 @@
 ```
 todoapp-fx/                    ← VS Code ではこのフォルダを開く
 ├── pom.xml
-└── src/main/java/todo/        ← package todo;
-    ├── Launcher.java          ← 起動するためのクラス（Run▷はこれ）
-    ├── App.java               ← 画面（JavaFX）
-    ├── Task.java              ← タスク1件分のデータ
-    └── TaskRepository.java    ← DB の係
+└── src/main/
+    ├── java/todo/                 ← package todo;
+    │   ├── Launcher.java          ← 起動するためのクラス（Run▷はこれ）
+    │   ├── App.java               ← 画面（JavaFX）
+    │   ├── Task.java              ← タスク1件分のデータ
+    │   └── TaskRepository.java    ← DB の係
+    └── resources/
+        └── style.css              ← 画面の見た目（CSS）
 ```
 
 > **⚠️ 注意**
@@ -399,7 +402,9 @@ public class App extends Application {
         // ④ ウィンドウに表示する
         refresh();
         stage.setTitle("TODO アプリ");
-        stage.setScene(new Scene(root, 520, 400));
+        Scene scene = new Scene(root, 520, 400);
+        scene.getStylesheets().add("style.css");   // CSS を読み込む
+        stage.setScene(scene);
         stage.show();
     }
 
@@ -463,9 +468,55 @@ root.setPadding(new Insets(10));                                  // まわり�
 
 ```java
 stage.setTitle("TODO アプリ");                 // タイトルバーの文字
-stage.setScene(new Scene(root, 520, 400));     // 中身（幅 520、高さ 400）
+Scene scene = new Scene(root, 520, 400);       // 中身（幅 520、高さ 400）
+scene.getStylesheets().add("style.css");       // CSS を読み込む
+stage.setScene(scene);                         // 中身をウィンドウに入れる
 stage.show();                                  // 表示する
 ```
+
+### 見た目をととのえる（style.css）
+
+JavaFX の画面も、Web ページと同じように **CSS** で見た目を変えられます。
+`src/main/resources/style.css` をつくり、④ の `scene.getStylesheets().add("style.css")` で読み込みます。
+
+```css
+/* 画面全体 */
+.root {
+    -fx-font-size: 14px;
+    -fx-background-color: #f3f6fa;
+}
+
+/* ボタン */
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 16;
+    -fx-cursor: hand;
+}
+
+/* ボタンにマウスをのせたとき */
+.button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+/* リストの1行（中身がある行だけ） */
+.list-cell:filled {
+    -fx-padding: 10;
+}
+
+/* リストで選んでいる行 */
+.list-cell:filled:selected {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1e3a8a;
+}
+```
+
+- Web の CSS とのちがいは、プロパティの名前が **`-fx-`** で始まることです（`background-color` → `-fx-background-color`）。
+- `.button` は `Button`、`.list-cell` は `ListView` の1行のことです。`.root` は画面全体です。
+- 色や数字を変えて、動かしてみましょう。CSS が無くても、見た目が標準にもどるだけで、アプリは動きます。
+- 使えるプロパティは、公式の [JavaFX CSS リファレンス](https://openjfx.io/javadoc/25/javafx.graphics/javafx/scene/doc-files/cssref.html)（英語）で調べられます。
 
 ### refresh メソッド
 

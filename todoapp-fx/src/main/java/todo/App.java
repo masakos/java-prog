@@ -69,7 +69,9 @@ public class App extends Application {
         // ④ ウィンドウに表示する
         refresh();
         stage.setTitle("TODO アプリ");
-        stage.setScene(new Scene(root, 520, 400));
+        Scene scene = new Scene(root, 520, 400);
+        scene.getStylesheets().add("style.css");   // CSS を読み込む
+        stage.setScene(scene);
         stage.show();
     }
 
