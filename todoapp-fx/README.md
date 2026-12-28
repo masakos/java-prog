@@ -4,17 +4,7 @@
 
 [todoapp](../todoapp/README.md) でつくった CLI の TODO アプリを、**ウィンドウで操作する GUI アプリ** に置きかえます。
 
-```
-┌─ TODO アプリ ─────────────────────────────────────────┐
-│ [タイトル          ] [2026/12/17   📅] [登録]          │
-│ ┌──────────────────────────────────────────────────┐ │
-│ │ Javaの課題（期限 2026-12-20） ✔ 完了              │ │
-│ │ 買い物（期限 2026-12-01） 未完了 ※期限切れ        │ │
-│ │                                                  │ │
-│ └──────────────────────────────────────────────────┘ │
-│ [選んだタスクを完了にする]                             │
-└──────────────────────────────────────────────────────┘
-```
+![todoapp-fx](images/todoapp-image.png)
 
 | CLI 版（todoapp） | GUI 版（todoapp-fx） |
 | --- | --- |
@@ -609,15 +599,42 @@ DB の係（`TaskRepository`）とデータ（`Task`）は、ほとんどその�
 | --- | --- | --- |
 | [Getting Started with JavaFX](https://openjfx.io/openjfx-docs/) | 英語 | 環境の準備と、最初のサンプル（Maven や VS Code での動かし方） |
 | [JavaFX 25 API ドキュメント](https://openjfx.io/javadoc/25/) | 英語 | クラスやメソッドの使い方を調べる（**辞書** のように使う） |
-| [JavaFX スタート・ガイド](https://docs.oracle.com/javase/jp/8/javafx/get-started-tutorial/index.html) | 日本語 | サンプルをつくりながら、基本を学ぶ |
-| [JavaFX UI コンポーネントの操作](https://docs.oracle.com/javase/jp/8/javafx/user-interface-tutorial/index.html) | 日本語 | ボタン・リストなど、部品ごとの使い方を見る |
 
-> **⚠️ 日本語のドキュメントは JavaFX 8（古いバージョン）のもの**
-> 部品の基本的な使い方は今も参考になりますが、環境の準備や起動のしかたは今とちがいます。そこは、この README か英語の Getting Started を見てください。
+### API ドキュメントでのクラスのさがし方
+
+[最初のページ](https://openjfx.io/javadoc/25/) には `javafx.scene` が見あたりません。
+ならんでいるのは、パッケージをまとめた **モジュール** だからです。`Scene` は `javafx.graphics` の中にあります。
+
+```
+モジュール   javafx.graphics      ← 最初のページに出る
+パッケージ     └─ javafx.scene    ← import に書く名前
+クラス             └─ Scene
+```
+
+さがし方は2つあります。
+
+1. **検索する（おすすめ）** … 右上の検索欄に `Scene` と入れて、候補から `javafx.scene.Scene` を選ぶ
+2. **順番にたどる** … `javafx.graphics` → `javafx.scene` → `Scene` の順にクリックする
+
+> **💡 `import` を見よう**
+> 検索すると、似た名前のクラスも出てきます。**`import` に書いてある名前と同じもの** を選びましょう。
+
+App.java で使っているクラスは、次の場所にあります。
+
+| モジュール | パッケージ | クラス |
+| --- | --- | --- |
+| `javafx.graphics`<br>（ウィンドウや箱などの土台） | `javafx.application` | `Application` |
+| | `javafx.stage` | `Stage` |
+| | `javafx.scene` | `Scene` |
+| | `javafx.scene.layout` | `HBox`、`VBox` |
+| | `javafx.geometry` | `Insets` |
+| `javafx.controls`<br>（ボタンなどの部品） | `javafx.scene.control` | `Button`、`TextField`、`DatePicker`、`ListView` |
+
+`pom.xml` には `javafx-controls` しか書いていませんが、`controls` が必要とする `graphics` も、Maven が自動で入れてくれます。
 
 ### API ドキュメントの見方
 
-例として、[Button のページ](https://openjfx.io/javadoc/25/javafx.controls/javafx/scene/control/Button.html) を開いてみましょう。英語のページは、ブラウザの翻訳機能を使ってもかまいません。
+例として、[Button のページ](https://openjfx.io/javadoc/25/javafx.controls/javafx/scene/control/Button.html) を開いてみましょう。
 
 | 見る場所 | わかること |
 | --- | --- |
