@@ -26,65 +26,162 @@
 ```
 
 > **💡 前提**
-> JDBC（`Connection` / `PreparedStatement` / `ResultSet`）の基本は
-> [chapter18/db](../chapter18/db/README.md) で学んだものとして進めます。
+> JDBC（`Connection` / `PreparedStatement` / `ResultSet`）の基本は学んだものとして進めます。
+> プロジェクトは、**新しい `todoapp` フォルダをつくるところから** 始めます。
+
+> **📁 このフォルダについて**
+> ここにあるファイルは、コードを **コピーするための完成見本** です。
+> 自分のプロジェクトは別の場所に新しくつくり、必要なコードをここからコピーして進めましょう。
 
 ### 今日の進め方
 
 | Step | やること | SQL | ファイル |
 | --- | --- | --- | --- |
-| 0 | 準備・今のコードを確認する | | `Task.java` `Main.java`（今のもの） |
+| 0 | プロジェクトをつくる（フォルダ・Maven） | | `pom.xml` |
 | 1 | テーブルをつくる | `CREATE TABLE` | `steps/Step1.java` |
 | 2 | タスクを登録する | `INSERT` | `steps/Step2.java` |
 | 3 | タスクを一覧表示する | `SELECT` | `steps/Step3.java` |
 | 4 | タスクを更新する（完了にする） | `UPDATE` | `steps/Step4.java` |
-| 5 | CLI アプリにまとめる | | `Task.java` `TaskRepository.java` `Main.java` |
+| 5 | 日付を扱う（`LocalDate`） | | `steps/Step5.java` |
+| 6 | CLI アプリにまとめる | | `Task.java` `TaskRepository.java` `Main.java` |
 
-Step1〜4 は、**1つの SQL を1つのファイルで試す** 練習です。Step5 で、それらを組み合わせてアプリにします。
+`.java` ファイルは、すべて `src/main/java/todoapp/` の中につくります。
+
+Step1〜4 は、**1つの SQL を1つのファイルで試す** 練習です。Step5 で日付の扱い方を試して、Step6 で全部を組み合わせてアプリにします。
 
 ### 完成したときのフォルダ
 
 ```
-java-prog/                       ← VS Code ではここ（リポジトリのいちばん上）を開く
-├── chapter18/lib/
-│   └── sqlite-jdbc-3.51.1.1.jar ← SQLite のドライバ（chapter18 で用意したもの）
-└── todoapp/
-    ├── README.md
-    ├── Main.java                ← CLI アプリ（メニューと入力）
-    ├── Task.java                ← タスク1件分のデータ
-    ├── TaskRepository.java      ← DB とやりとりする係
-    ├── steps/
-    │   └── Step1.java 〜 Step4.java
-    └── data/
-        ├── .gitkeep             ← 空のフォルダを git に残すための空ファイル
-        └── todo.db              ← プログラムを実行すると自動でできる
+todoapp/                             ← ルートフォルダ（VS Code ではここを開く）
+├── pom.xml                          ← Maven の設定ファイル（使うライブラリを書く）
+├── src/main/java/                   ← Java のソースコードはこの中に置く
+│   └── todoapp/                     ← package todoapp;
+│       ├── Main.java                ← CLI アプリ（メニューと入力）
+│       ├── Task.java                ← タスク1件分のデータ
+│       ├── TaskRepository.java      ← DB とやりとりする係
+│       └── steps/                   ← package todoapp.steps;
+│           └── Step1.java 〜 Step5.java
+├── target/                          ← コンパイルすると自動でできる
+└── todo.db                          ← プログラムを実行すると自動でできる
 ```
 
 ---
 
-## Step 0：準備と、今のコード
+## Step 0：プロジェクトをつくる
 
-### 準備：ドライバ
+何もないところから、新しいプロジェクトとしてつくります。
 
-chapter18 で用意した **`chapter18/lib/sqlite-jdbc-3.51.1.1.jar`** をそのまま使います。
-`.vscode/settings.json` に設定済みなので、追加の準備はいりません。
+### ① todoapp フォルダをつくって、VS Code で開く
 
-> まだ jar が無い人は、[chapter18/db の準備](../chapter18/db/README.md#準備) を見て用意してください。
+1.  **`todoapp`** という名前のフォルダを新しくつくる
+   （**ほかのプロジェクトのフォルダの中にはつくらない**）
+2. VS Code の「ファイル」→「フォルダーを開く」で、**`todoapp` フォルダ** を開く
 
-### 今のコード
+この `todoapp` フォルダが、プロジェクトの **ルートフォルダ**（いちばん上のフォルダ）になります。
 
-今の `Main.java` は、タスクを `ArrayList` に入れて表示するだけです。
+> **⚠️ 注意**
+> VS Code では、必ず **`todoapp` フォルダそのもの** を開いてください。
+> ひとつ上のフォルダを開くと、ライブラリが見つからなかったり、DB ファイルが別の場所にできたりします。
 
-```java
-List<Task> tasks = new ArrayList<>();
-tasks.add(new Task("Javaの課題", LocalDate.of(2026, 10, 15)));
-tasks.add(new Task("DBの復習", LocalDate.of(2026, 10, 16)));
-for (Task task : tasks) {
-    task.show();
-}
+### ② pom.xml をつくる
+
+Java から SQLite を使うには、**ドライバ**（`sqlite-jdbc`）というライブラリの jar ファイルが必要です。
+このプロジェクトでは、jar を手でダウンロードせずに、**Maven（メイヴン）** に用意してもらいます。
+`pom.xml` に「このライブラリを使います」と書くと、Maven が自動でダウンロードしてくれます。
+
+> **💡 Maven のインストールは不要**
+> VS Code の拡張機能 **Extension Pack for Java** に、Maven のしくみが組み込まれています。
+> 拡張機能が入っていることを確認しておきましょう。
+
+`todoapp` フォルダの **直下** に `pom.xml` をつくり、次の内容を書きます。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ① このプロジェクトの名前 -->
+    <groupId>com.example</groupId>
+    <artifactId>todoapp</artifactId>
+    <version>1.0</version>
+
+    <!-- ② 設定（Javaのバージョンと文字コード） -->
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- mvn exec:java で実行するクラス（-Dexec.mainClass=... で変更できる） -->
+        <exec.mainClass>todoapp.Main</exec.mainClass>
+    </properties>
+
+    <!-- ③ 使いたいライブラリ（SQLite のドライバ） -->
+    <dependencies>
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.51.1.1</version>
+        </dependency>
+    </dependencies>
+
+    <!-- ④ mvn exec:java で実行するための設定 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.7.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
 ```
 
-この方法には問題があります。
+| 場所 | 意味 |
+| --- | --- |
+| ① `groupId` `artifactId` `version` | プロジェクトの名前。`artifactId` はフォルダ名と同じにしておくとわかりやすい |
+| ② `properties` | Java 25 を使う、文字コードは UTF-8（`exec.mainClass` は `mvn` コマンド用） |
+| ③ `dependencies` | **使いたいライブラリのリスト**。ここに SQLite のドライバを書いた |
+| ④ `plugins` | `mvn exec:java` というコマンドで実行するための設定（Run▷ボタンだけなら使わない） |
+
+### ③ VS Code に読み込ませる
+
+`pom.xml` を保存すると、VS Code が読み込みを始めます。
+
+- 右下に「**ビルド ファイルが変更されました…同期しますか？**」と出たら「**はい**」（または「常に」）をクリック
+- 右下（ステータスバー）が `Java: Ready` になるまで待つ（初回はドライバのダウンロードがあるので、少し時間がかかる）
+- うまく読み込まれないときは、`Ctrl + Shift + P` →「**Java: Reload Projects**」を実行
+
+> **💡 jar はどこにあるの？**
+> ダウンロードされた jar は、`todoapp` の中ではなく、自分のユーザーフォルダの `.m2/repository` に保存されます。
+> エクスプローラーの **JAVA PROJECTS → Maven Dependencies** に `sqlite-jdbc-3.51.1.1.jar` が表示されていれば準備完了です。
+
+### ④ ソースコードを入れるフォルダをつくる
+
+Maven では、Java のソースコードを **`src/main/java`** の中に置くと決まっています。
+`todoapp` の中に `src` → `main` → `java` → `todoapp` → `steps` の順にフォルダをつくります。
+
+package 名は、**`src/main/java` から下のフォルダ名** で決まります（`src.main.java` は書きません）。
+
+| ファイルの場所 | 1行目に書く package |
+| --- | --- |
+| `src/main/java/todoapp/Main.java` | `package todoapp;` |
+| `src/main/java/todoapp/steps/Step1.java` | `package todoapp.steps;` |
+
+> **💡 `todoapp` フォルダが2つある？**
+> いちばん上の `todoapp` は **プロジェクトのルートフォルダ**、`src/main/java` の中の `todoapp` は **package のフォルダ** です。
+> 名前は同じですが、役割がちがいます。
+
+
+### 実行のしかた
+
+1. 実行したいファイル（例：`Step1.java`）を開く
+2. エディタの右上にある **Run▷ボタン**（Run Java）をクリックする
+
+
+### なぜデータベースを使うの？
+
+タスクを `ArrayList` に入れるだけのプログラムには、次の問題があります。
 
 | 問題 | 理由 |
 | --- | --- |
@@ -97,11 +194,6 @@ for (Task task : tasks) {
 - **Scanner** でメニューと入力を受け取る → コードを書きかえずに追加できる
 
 ようにします。
-
-> **⚠️ 今の Task.java のバグ**
-> 今のコンストラクタは `dueDate` を受け取っているのに、`this.dueDate = dueDate;` がありません。
-> そのため `isOverdue()` を呼ぶと、`dueDate` が `null` のままなので `NullPointerException` になります。
-> Step5 の `Task.java` では直しています。
 
 ---
 
@@ -123,6 +215,8 @@ for (Task task : tasks) {
 
 ### steps/Step1.java
 
+`src/main/java/todoapp/steps/Step1.java` をつくります。
+
 ```java
 package todoapp.steps;
 
@@ -134,7 +228,7 @@ import java.sql.Statement;
 public class Step1 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する（ファイルが無ければ、新しくつくられる）
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② CREATE TABLE 文を実行する（IF NOT EXISTS: もうあるときは何もしない）
         Statement stmt = conn.createStatement();
@@ -162,13 +256,13 @@ public class Step1 {
 tasks テーブルを準備しました
 ```
 
-`todoapp/data/todo.db` というファイルができていれば成功です。
+`todoapp` フォルダの直下に `todo.db` というファイルができていれば成功です。
 
 ### ポイント
 
 | 書き方 | 意味 |
 | --- | --- |
-| `jdbc:sqlite:todoapp/data/todo.db` | DB ファイルの場所。**ファイルが無ければ自動でつくられる**（`data` フォルダは先につくっておく） |
+| `jdbc:sqlite:todo.db` | DB ファイルの場所。**ファイルが無ければ自動でつくられる** |
 | `CREATE TABLE IF NOT EXISTS` | テーブルをつくる。**もうあるときは何もしない**ので、何回実行してもエラーにならない |
 | `PRIMARY KEY AUTOINCREMENT` | 行を区別する番号。登録するたびに **自動で 1, 2, 3 …** と増える |
 | `NOT NULL` | 空っぽ（NULL）は入れられない |
@@ -176,15 +270,17 @@ tasks テーブルを準備しました
 | `"""` 〜 `"""` | **テキストブロック**。複数行の文字列をそのまま書ける（Java 15 から） |
 | `executeUpdate` | 結果の表を返さない SQL（CREATE / INSERT / UPDATE / DELETE）を実行する |
 
-> **💡 実行する場所**
-> DB ファイルの場所 `todoapp/data/todo.db` は、**リポジトリのいちばん上（`java-prog`）から見た場所** です。
-> VS Code で `java-prog` フォルダを開いて Run▷ボタンで実行すれば、そこが基準になります（chapter18 と同じ）。
+> **💡 DB ファイルができる場所**
+> `jdbc:sqlite:todo.db` は、**プログラムを実行した場所** に `todo.db` をつくります。
+> VS Code で `todoapp` フォルダを開いて Run▷ボタンで実行すれば、`todoapp` の直下にできます。
 
 ---
 
 ## Step 2：タスクを登録する（INSERT）
 
 ### steps/Step2.java
+
+`src/main/java/todoapp/steps/Step2.java` をつくります。
 
 ```java
 package todoapp.steps;
@@ -197,7 +293,7 @@ import java.sql.PreparedStatement;
 public class Step2 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② INSERT 文を準備する（id と completed は書かない → 自動の番号 と 0 が入る）
         PreparedStatement ps = conn.prepareStatement(
@@ -233,16 +329,18 @@ public class Step2 {
 - `INSERT INTO tasks (title, due_date)` のように、**値を入れる列だけ** を書きます。
   `id` は自動の番号、`completed` は `DEFAULT 0` が入ります。
 - 値は `?` にしておき、`setString` で入れます（**PreparedStatement**）。
-  あとでユーザーが入力した文字を入れるので、SQL インジェクションを防ぐためにも `?` を使います（chapter18 の Sample03）。
+  あとでユーザーが入力した文字を入れるので、SQL インジェクションを防ぐためにも `?` を使います。
 
 > **⚠️ 実行するたびに増える**
-> Step2 を2回実行すると、同じタスクが4件になります。やり直したいときは `todoapp/data/todo.db` を削除して、Step1 からやり直しましょう。
+> Step2 を2回実行すると、同じタスクが4件になります。やり直したいときは `todo.db` を削除して、Step1 からやり直しましょう。
 
 ---
 
 ## Step 3：タスクを一覧表示する（SELECT）
 
 ### steps/Step3.java
+
+`src/main/java/todoapp/steps/Step3.java` をつくります。
 
 ```java
 package todoapp.steps;
@@ -256,7 +354,7 @@ import java.sql.ResultSet;
 public class Step3 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② SELECT 文を実行する（ORDER BY id: 番号の小さい順）
         PreparedStatement ps = conn.prepareStatement(
@@ -309,6 +407,8 @@ public class Step3 {
 
 ### steps/Step4.java
 
+`src/main/java/todoapp/steps/Step4.java` をつくります。
+
 ```java
 package todoapp.steps;
 
@@ -320,7 +420,7 @@ import java.sql.PreparedStatement;
 public class Step4 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② UPDATE 文を準備する（WHERE で「どの行を」変えるかを決める）
         PreparedStatement ps = conn.prepareStatement(
@@ -370,9 +470,145 @@ id 1 のタスクを完了にしました
 
 ---
 
-## Step 5：CLI アプリにまとめる
+## Step 5：日付を扱う（LocalDate）
 
-Step1〜4 を組み合わせて、アプリにします。役割ごとに3つのクラスに分けます。
+アプリにまとめる前に、期限を扱うための **日付のクラス** を試しておきましょう。
+
+### 日付専用のクラスを使おう
+
+プログラムで日付を扱うときは、単なる文字列や数字として扱うと、日付の計算や比較が難しくなります。
+Java では、日付を扱うための **専用クラス** を使うと便利です。
+
+例えば、次のような処理が簡単にできます。
+
+- 日付の大小を比較する
+- 1週間後や1か月後の日付を計算する
+- 2つの日付の間の日数を求める
+- 年・月・日を取り出す
+
+Java では、`LocalDate` や `LocalDateTime` などのクラスが用意されています。
+
+| クラス | 扱うもの | 例 |
+| --- | --- | --- |
+| `LocalDate` | **日付** だけ | `2026-12-20` |
+| `LocalDateTime` | **日付と時刻** | `2026-12-20T10:30` |
+
+TODO アプリの期限は日付だけでよいので、**`LocalDate`** を使います。
+
+### steps/Step5.java
+
+`src/main/java/todoapp/steps/Step5.java` をつくります。このファイルでは DB は使いません。
+
+```java
+package todoapp.steps;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+// Step5: 日付を扱う（LocalDate）
+public class Step5 {
+    public static void main(String[] args) {
+        // ① 日付をつくる
+        LocalDate today = LocalDate.now();                    // 今日
+        LocalDate report = LocalDate.of(2026, 12, 20);        // 年・月・日を指定する
+        LocalDate review = LocalDate.parse("2026-12-25");     // 文字列からつくる
+        System.out.println("今日       : " + today);
+        System.out.println("Javaの課題 : " + report);
+        System.out.println("DBの復習   : " + review);
+
+        // ② 日付の大小を比較する
+        System.out.println("課題は復習より前？ : " + report.isBefore(review));
+        System.out.println("課題は復習より後？ : " + report.isAfter(review));
+        System.out.println("課題と復習は同じ日？ : " + report.equals(review));
+
+        // ③ 1週間後や1か月後の日付を計算する
+        System.out.println("課題の1週間後 : " + report.plusWeeks(1));
+        System.out.println("課題の1か月後 : " + report.plusMonths(1));
+
+        // ④ 2つの日付の間の日数を求める
+        long days = ChronoUnit.DAYS.between(report, review);
+        System.out.println("課題から復習まで : " + days + "日");
+
+        // ⑤ 年・月・日を取り出す
+        System.out.println(report.getYear() + "年"
+                + report.getMonthValue() + "月"
+                + report.getDayOfMonth() + "日");
+
+        // ⑥ 期限切れかどうか調べる（今日が期限より後なら、期限切れ）
+        System.out.println("課題は期限切れ？ : " + today.isAfter(report));
+    }
+}
+```
+
+### 実行結果
+
+「今日」と、最後の「期限切れ？」の結果は、**実行した日によって変わります**（下は 2026年12月28日 に実行した例）。
+
+```
+今日       : 2026-12-28
+Javaの課題 : 2026-12-20
+DBの復習   : 2026-12-25
+課題は復習より前？ : true
+課題は復習より後？ : false
+課題と復習は同じ日？ : false
+課題の1週間後 : 2026-12-27
+課題の1か月後 : 2027-01-20
+課題から復習まで : 5日
+2026年12月20日
+課題は期限切れ？ : true
+```
+
+### ポイント
+
+| やりたいこと | 書き方 |
+| --- | --- |
+| 今日の日付 | `LocalDate.now()` |
+| 年・月・日を指定してつくる | `LocalDate.of(2026, 12, 20)` |
+| 文字列からつくる | `LocalDate.parse("2026-12-25")`（`年4けた-月2けた-日2けた` の形で書く） |
+| 文字列にする | `date.toString()` → `"2026-12-20"` |
+| 比較する | `a.isBefore(b)`（a が b より前）、`a.isAfter(b)`（a が b より後）、`a.equals(b)`（同じ日） |
+| 〇日後・〇週間後・〇か月後 | `plusDays(3)`、`plusWeeks(1)`、`plusMonths(1)` |
+| 間の日数 | `ChronoUnit.DAYS.between(a, b)`（a から b まで。結果は `long`） |
+| 年・月・日を取り出す | `getYear()`、`getMonthValue()`、`getDayOfMonth()` |
+
+#### `of` と `parse` のちがい
+
+どちらも同じ `LocalDate` ができます。ちがうのは **何を渡すか** です。
+
+| | 渡すもの | 例 | 使う場面 |
+| --- | --- | --- | --- |
+| `of` | **数字** を3つ（年, 月, 日） | `LocalDate.of(2026, 12, 25)` | コードの中で日付を直接書くとき |
+| `parse` | **文字列** を1つ | `LocalDate.parse("2026-12-25")` | ユーザーの入力や、DB から読み込んだ文字列を日付にするとき |
+
+`parse` は `2026-12-25` の形だけ読み取れます。`"2026/12/25"` や `"2026-1-5"`（正しくは `"2026-01-05"`）を渡すと、`DateTimeParseException` というエラーになります。
+
+> **💡 `new` は使わない**
+> `LocalDate` は `new LocalDate(...)` ではなく、`LocalDate.now()` や `LocalDate.of(...)` でつくります。
+
+> **⚠️ `plusDays` をしても、元の日付は変わらない**
+> `report.plusDays(1);` と書いただけでは、`report` は変わりません。
+> 計算した **新しい日付** が返ってくるので、`LocalDate nextDay = report.plusDays(1);` のように変数に入れて使います。
+
+> **✏️ やってみよう**
+> 1. `LocalDate.of(...)` を自分の誕生日に変えて、生まれてから今日までの日数を表示してみましょう。
+> 2. 今日から100日後の日付を表示してみましょう。
+
+### 公式ドキュメント
+
+ほかにどんなメソッドがあるかは、Java の公式ドキュメント（日本語）で調べられます。
+
+- [LocalDate](https://docs.oracle.com/javase/jp/25/docs/api/java.base/java/time/LocalDate.html)
+- [LocalDateTime](https://docs.oracle.com/javase/jp/25/docs/api/java.base/java/time/LocalDateTime.html)
+- [ChronoUnit](https://docs.oracle.com/javase/jp/25/docs/api/java.base/java/time/temporal/ChronoUnit.html)（日数などの単位）
+
+次の Step 6 では、`isAfter` を使って「期限切れかどうか」を調べます。
+
+---
+
+## Step 6：CLI アプリにまとめる
+
+Step1〜5 を組み合わせて、アプリにします。役割ごとに3つのクラスに分けます。
+3つとも `src/main/java/todoapp/` の直下（`steps` の外）につくります。
 
 | クラス | 係 | 中身 |
 | --- | --- | --- |
@@ -395,7 +631,7 @@ flowchart LR
 
 ### Task.java
 
-今の `Task.java` に、`id` を追加し、バグを直しました。
+tasks テーブルの1行を、1つのオブジェクトとして扱うためのクラスです。
 
 ```java
 package todoapp;
@@ -438,13 +674,15 @@ public class Task {
 }
 ```
 
-| 変更点 | 理由 |
+| コード | 意味 |
 | --- | --- |
-| `id` を追加 | 「何番のタスクを完了にするか」を指定するのに必要 |
-| コンストラクタで `id` と `completed` も受け取る | DB から読み込んだ値をそのまま入れるため |
-| `this.dueDate = dueDate;` を追加 | バグ修正（これが無いと `isOverdue()` でエラー） |
-| `show()` で「※期限切れ」も表示 | `isOverdue()` を使う |
-| `complete()` メソッドを削除 | 完了にするのは DB の係（`TaskRepository`）の仕事にしたため |
+| `id` | 「何番のタスクを完了にするか」を指定するのに使う |
+| コンストラクタ | DB から読み込んだ4つの値を、そのままフィールドに入れる |
+| `isOverdue()` | **未完了** で、**期限を過ぎている** とき `true` |
+| `show()` | タスクを1行で表示する。期限切れなら「※期限切れ」もつける |
+
+> **💡 完了にするメソッドが無いのはなぜ？**
+> 完了にするには DB を書きかえる必要があるので、DB の係（`TaskRepository`）の仕事にしています。
 
 ### TaskRepository.java
 
@@ -465,7 +703,7 @@ import java.util.List;
 // データベース（tasks テーブル）とやりとりする係
 // Step1〜4 でやったことを、メソッドにまとめたクラス
 public class TaskRepository {
-    private static final String URL = "jdbc:sqlite:todoapp/data/todo.db";
+    private static final String URL = "jdbc:sqlite:todo.db";
 
     // テーブルをつくる（Step1）
     public void createTable() throws Exception {
@@ -542,7 +780,7 @@ public class TaskRepository {
 ポイント：
 
 - `private static final String URL = ...` … 接続先を **定数** にして、4つのメソッドで使い回しています。場所を変えたいときは1か所直すだけです。
-- **日付の変換**：DB には文字列（TEXT）で保存するので、行き来するときに変換します。
+- **日付の変換**：DB には文字列（TEXT）で保存するので、行き来するときに変換します（Step5 で試した `toString` と `parse`）。
 
   | 方向 | 書き方 |
   | --- | --- |
@@ -716,9 +954,10 @@ try {
 
 | 症状 | 原因と対処 |
 | --- | --- |
-| `No suitable driver found for jdbc:sqlite:...` | ドライバ（jar）が見つかっていない。`chapter18/lib/sqlite-jdbc-3.51.1.1.jar` があるか、VS Code の **JAVA PROJECTS → Referenced Libraries** に表示されているか確認 |
-| `[SQLITE_CANTOPEN] Unable to open the database file` | `todoapp/data` フォルダが無い → フォルダをつくる。または VS Code で `java-prog` 以外のフォルダを開いている |
+| `No suitable driver found for jdbc:sqlite:...` | ドライバが見つかっていない。`pom.xml` の `sqlite-jdbc` の書きまちがいを確認して、`Ctrl + Shift + P` →「Java: Reload Projects」。▷ が「Run Code」になっていないかも確認 |
+| `pom.xml` を書いたのにドライバが用意されない | VS Code で `todoapp` フォルダそのものを開いているか確認（`pom.xml` がいちばん上に見える状態） |
+| `todo.db` が見あたらない / 登録したタスクが表示されない | `todoapp` 以外のフォルダを開いて実行すると、別の場所に `todo.db` ができる。`todoapp` フォルダを開き直して実行する |
 | `no such table: tasks` | テーブルがまだ無い。Step1 を先に実行する（Main は自動でつくる） |
-| `ClassNotFoundException: todoapp.steps.Step1` | ファイルの場所（`todoapp/steps/`）と `package todoapp.steps;` が合っているか確認 |
-| 同じタスクがたくさんある | Step2 を何回も実行したため。`todoapp/data/todo.db` を削除してやり直す |
-| `WARNING: A restricted method ...` と出る | 動作には問題ありません（chapter18 と同じ） |
+| `ClassNotFoundException: todoapp.steps.Step1` | ファイルの場所（`src/main/java/todoapp/steps/`）と `package todoapp.steps;` が合っているか確認 |
+| 同じタスクがたくさんある | Step2 を何回も実行したため。`todo.db` を削除してやり直す |
+| `WARNING: A restricted method ...` と出る | 動作には問題ありません |

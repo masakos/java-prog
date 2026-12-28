@@ -12,7 +12,7 @@ import java.util.List;
 // データベース（tasks テーブル）とやりとりする係
 // Step1〜4 でやったことを、メソッドにまとめたクラス
 public class TaskRepository {
-    private static final String URL = "jdbc:sqlite:todoapp/data/todo.db";
+    private static final String URL = "jdbc:sqlite:todo.db";
 
     // テーブルをつくる（Step1）
     public void createTable() throws Exception {

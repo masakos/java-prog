@@ -249,7 +249,7 @@ SQL は CLI 版と **まったく同じ** です。コードを短くするた�
 
 > **💡 DB の場所**
 > `jdbc:sqlite:todo.db` は、**`todoapp-fx` フォルダの直下** に `todo.db` をつくります。
-> CLI 版の `todoapp/data/todo.db` とは **別のファイル** なので、最初はタスクが空です。
+> CLI 版の `todoapp/todo.db` とは **別のファイル** なので、最初はタスクが空です。
 
 ---
 

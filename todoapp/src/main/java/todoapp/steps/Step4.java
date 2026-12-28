@@ -8,7 +8,7 @@ import java.sql.PreparedStatement;
 public class Step4 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② UPDATE 文を準備する（WHERE で「どの行を」変えるかを決める）
         PreparedStatement ps = conn.prepareStatement(

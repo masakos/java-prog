@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 public class Step3 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② SELECT 文を実行する（ORDER BY id: 番号の小さい順）
         PreparedStatement ps = conn.prepareStatement(

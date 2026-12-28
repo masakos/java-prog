@@ -8,7 +8,7 @@ import java.sql.Statement;
 public class Step1 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する（ファイルが無ければ、新しくつくられる）
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② CREATE TABLE 文を実行する（IF NOT EXISTS: もうあるときは何もしない）
         Statement stmt = conn.createStatement();

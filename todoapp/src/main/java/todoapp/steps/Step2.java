@@ -8,7 +8,7 @@ import java.sql.PreparedStatement;
 public class Step2 {
     public static void main(String[] args) throws Exception {
         // ① データベースに接続する
-        Connection conn = DriverManager.getConnection("jdbc:sqlite:todoapp/data/todo.db");
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:todo.db");
 
         // ② INSERT 文を準備する（id と completed は書かない → 自動の番号 と 0 が入る）
         PreparedStatement ps = conn.prepareStatement(
